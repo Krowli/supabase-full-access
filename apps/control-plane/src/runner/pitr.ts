@@ -31,6 +31,10 @@ export type PitrConfig = {
 }
 
 const dbContainer = (id: string) => `supabase-db-${id}`
+// Postgres rereads its settings on `pg_ctl reload` inside the container. Never `docker kill --signal
+// HUP`: Docker records any `docker kill` as a manual stop, and a database with restart policy
+// unless-stopped then stays down after the next reboot.
+const RELOAD = ['pg_ctl', 'reload', '-D', PGDATA]
 const READY_SQL = 'select pg_is_in_recovery()::text || pg_get_wal_replay_pause_state()'
 
 /**
@@ -58,7 +62,7 @@ export class Pitr {
     await docker.exec(db, 'postgres', writeFileScript(WALG_JSON, '600'), walgJson(settings))
     await docker.exec(db, 'postgres', writeFileScript(WALG_CONF, '644'), WALG_CONF_TEXT)
     // archive_command applies on a reload; archive_mode waits for the next restart.
-    await docker.signal(db, 'HUP')
+    await docker.exec(db, 'postgres', RELOAD)
   }
 
   /** PITR off: no more archiving (fully at the next restart), wal-g.json and its keys gone. */
@@ -67,7 +71,7 @@ export class Pitr {
     const { docker } = this.config
     await docker.exec(db, 'postgres', writeFileScript(WALG_CONF, '644'), WALG_CONF_OFF_TEXT)
     await docker.exec(db, 'postgres', ['rm', '-f', WALG_JSON])
-    await docker.signal(db, 'HUP')
+    await docker.exec(db, 'postgres', RELOAD)
   }
 
   /** A full backup, then only the newest `keepFull` stay (with the WAL they need). */

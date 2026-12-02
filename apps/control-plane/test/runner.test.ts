@@ -91,10 +91,6 @@ class FakeDocker implements Docker {
     this.execs.push({ container, user, args, input })
     return this.answer(container, args)
   }
-  signals: string[] = []
-  async signal(container: string, signal: string) {
-    this.signals.push(`${signal} ${container}`)
-  }
   async imageOf() {
     return 'supabase/postgres:15.8.1.085'
   }
@@ -559,6 +555,16 @@ describe('point-in-time recovery of a stack database', () => {
     id = await stacks.create(REF, 'Demo')
   })
 
+  // The reload goes through `pg_ctl` inside the container, never `docker kill --signal HUP`: Docker
+  // records any `docker kill` as a manual stop, and a database with restart policy unless-stopped
+  // then stays down after the next reboot.
+  const RELOAD = (stack: string) => ({
+    container: `supabase-db-${stack}`,
+    user: 'postgres',
+    args: ['pg_ctl', 'reload', '-D', '/var/lib/postgresql/data'],
+    input: undefined,
+  })
+
   it("writes wal-g's files into the config volume as postgres, then reloads Postgres", async () => {
     await pitr.configure(id, SETTINGS)
     const [json, conf] = docker.execs
@@ -580,7 +586,8 @@ describe('point-in-time recovery of a stack database', () => {
       `archive_command = '/usr/local/bin/wal-g wal-push "%p" --config /etc/postgresql-custom/wal-g.json'`
     )
     expect(conf.input).toContain('archive_timeout = 60')
-    expect(docker.signals).toEqual([`HUP supabase-db-${id}`])
+    expect(docker.execs[2]).toEqual(RELOAD(id))
+    expect(docker.execs).toHaveLength(3)
   })
 
   it('turns PITR off without leaving Postgres to keep every WAL file, and drops the keys', async () => {
@@ -589,7 +596,8 @@ describe('point-in-time recovery of a stack database', () => {
     expect(conf.input).toContain('archive_mode = off')
     expect(conf.input).toContain("archive_command = '/bin/true'")
     expect(rm.args).toEqual(['rm', '-f', '/etc/postgresql-custom/wal-g.json'])
-    expect(docker.signals).toEqual([`HUP supabase-db-${id}`])
+    expect(docker.execs[2]).toEqual(RELOAD(id))
+    expect(docker.execs).toHaveLength(3)
   })
 
   it('refuses settings that are not what wal-g expects, and unknown stacks', async () => {

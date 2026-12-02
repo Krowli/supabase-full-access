@@ -54,9 +54,6 @@ export function createDocker(): Docker {
     exec(container, user, args, input, timeoutMs = 10 * 60_000) {
       return docker(['exec', ...(input === undefined ? [] : ['-i']), '-u', user, container, ...args], timeoutMs, input)
     },
-    async signal(container, signal) {
-      await docker(['kill', '--signal', signal, container], 30_000)
-    },
     async imageOf(container) {
       return (await docker(['inspect', '-f', '{{.Config.Image}}', container], 30_000)).trim()
     },

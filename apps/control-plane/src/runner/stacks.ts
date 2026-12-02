@@ -42,8 +42,6 @@ export interface Docker {
     input?: string,
     timeoutMs?: number
   ): Promise<string>
-  /** `docker kill --signal <signal> <container>`. */
-  signal(container: string, signal: string): Promise<void>
   /** The image the container runs. */
   imageOf(container: string): Promise<string>
   /** `docker run -d <args>`: a one-off container (src/runner/pitr.ts). */
