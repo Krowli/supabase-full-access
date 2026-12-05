@@ -43,7 +43,7 @@ The fork makes Studio's settings pages work self-hosted. Upstream owns the files
 with the fork's **gate edits**, so they are where merges conflict:
 
 - Stage 1 (Authentication): the 4 edits in `FORK.md` "What this fork changes".
-- Stage 2 (Realtime, Storage, S3, Data API, pooling): the 15 edits in its table.
+- Stage 2 (Realtime, Storage, S3, Data API, pooling): the 16 edits in its table.
 - Explorer & Notebooks: the 3 edits in its section.
 
 Each edit has a comment on the spot saying why. After a merge every one of them

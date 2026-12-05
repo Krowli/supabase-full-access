@@ -1,5 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { Admonition } from 'ui-patterns/Admonition'
 import { PageContainer } from 'ui-patterns/PageContainer'
 import {
   PageHeader,
@@ -13,7 +12,7 @@ import { PageSection, PageSectionContent } from 'ui-patterns/PageSection'
 
 import { RealtimeSettings } from '@/components/interfaces/Realtime/RealtimeSettings'
 import { DocsButton } from '@/components/ui/DocsButton'
-import { DOCS_URL, IS_PLATFORM } from '@/lib/constants'
+import { DOCS_URL } from '@/lib/constants'
 
 export const Route = createFileRoute('/project/$ref/realtime/settings')({
   component: RealtimeSettingsPage,
@@ -41,15 +40,9 @@ function RealtimeSettingsPage() {
       <PageContainer>
         <PageSection>
           <PageSectionContent>
-            {!IS_PLATFORM ? (
-              <Admonition
-                type="default"
-                title="Realtime settings are not available for self-hosted projects"
-                description="Realtime settings are only available for Supabase Platform projects."
-              />
-            ) : (
-              <RealtimeSettings />
-            )}
+            {/* Fork: self-hosted saves Realtime settings through the fork's backend
+                (lib/api/self-hosted/service-config/realtime.ts), so the form shows everywhere. */}
+            <RealtimeSettings />
           </PageSectionContent>
         </PageSection>
       </PageContainer>
