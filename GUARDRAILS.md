@@ -16,7 +16,7 @@ you work on the owner's machine, `CLAUDE.local.md` points to them.
 - `upstream-master` is a mirror. `.github/workflows/upstream-sync.yml` refreshes
   it daily and opens a PR `upstream-master` → `main`. It never merges by itself.
   Merge it by the procedure in `FORK.md` ("Updating from upstream").
-- Upstream's CI does **not** gate these PRs: its typecheck, Prettier and lint
+- Upstream's CI does **not** gate these PRs: its typecheck, formatting and lint
   ratchet workflows only run on PRs into `master`, and the Studio unit tests on
   `master`/`studio`. Run the checks below yourself.
 - Images:
@@ -25,8 +25,11 @@ you work on the owner's machine, `CLAUDE.local.md` points to them.
     `latest` and `YYYY.MM.DD-sha-<sha>` (pushes that touch only `deploy/**` or
     `apps/control-plane/**` are skipped). A manual run with `multi_project=true`
     publishes `platform` and `platform-<date>-sha-<sha>`.
-  - Keep the pinned build args `STUDIO_FRAMEWORK=next` and
-    `NEXT_PUBLIC_IS_MULTI_PROJECT`, and keep the `platform` tag's
+  - Studio builds with TanStack Start (Vite + Nitro) only: upstream removed the
+    Next.js build in the 2026-12 sync, and `STUDIO_FRAMEWORK` with it. Keep the
+    build arg `NEXT_PUBLIC_IS_MULTI_PROJECT` (declared in the Dockerfile's
+    `build` stage; without it the platform image silently loses the project
+    switcher), and keep the `platform` tag's
     `enable=` condition as `inputs.multi_project == true` (a string compare
     breaks pushes, where the input is empty).
   - The control plane is built by Coolify from `apps/control-plane` on deploy;
@@ -161,9 +164,10 @@ with its `VERIFY_*` variables) and keep the values in the owner's private notes.
 
 ```bash
 # Studio
-npx -y pnpm@11.13.1 --filter studio typecheck
-npx -y pnpm@11.13.1 --filter studio test
-npx -y pnpm@11.13.1 test:prettier
+# Node 26 (see .nvmrc); unset NODE_ENV=production or pnpm skips devDependencies
+npx -y pnpm@12.21.0 --filter studio typecheck
+npx -y pnpm@12.21.0 --filter studio test
+npx -y pnpm@12.21.0 format:check
 
 # Control plane (not in the pnpm workspace)
 cd apps/control-plane && npm test && npm run typecheck

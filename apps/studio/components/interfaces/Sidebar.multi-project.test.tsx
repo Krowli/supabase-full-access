@@ -4,7 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { SidebarContent } from './Sidebar'
 import { OrgMenuContent } from '@/components/layouts/ProjectLayout/LayoutHeader/MobileMenuContent/OrgMenuContent'
-import { createMockOrganization, render } from '@/tests/helpers'
+import { createMockOrganization } from '@/tests/helpers'
+import { customRender } from '@/tests/lib/custom-render'
 
 /**
  * Fork: on a multi-project platform (`NEXT_PUBLIC_IS_MULTI_PROJECT`) the organization menus keep
@@ -26,15 +27,6 @@ vi.mock('common', async (importOriginal) => ({
   useIsMFAEnabled: () => false,
 }))
 
-vi.mock('next/router', () => ({
-  useRouter: () => ({
-    pathname: '/org/[slug]',
-    asPath: '/org/default-org-slug',
-    query: { slug: 'default-org-slug' },
-    push: vi.fn(),
-  }),
-}))
-
 vi.mock('@/hooks/misc/useSelectedOrganization', () => ({
   useSelectedOrganizationQuery: () => ({
     data: createMockOrganization({ slug: 'default-org-slug' }),
@@ -46,6 +38,8 @@ vi.mock('@/hooks/misc/useIsFeatureEnabled', () => ({
 }))
 
 const ALL = ['Projects', 'Team', 'Integrations', 'Usage', 'Billing']
+
+const render = (ui: React.ReactElement) => customRender(ui, { initialUrl: '/org/default-org-slug' })
 
 const linkNames = () => screen.getAllByRole('link').map((link) => link.textContent?.trim())
 

@@ -3,7 +3,8 @@ import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ProjectDropdown } from './ProjectDropdown'
-import { createMockOrganization, render } from '@/tests/helpers'
+import { createMockOrganization } from '@/tests/helpers'
+import { customRender } from '@/tests/lib/custom-render'
 
 /**
  * Fork: the header's project switcher on a self-hosted Studio built with
@@ -27,10 +28,6 @@ vi.mock('@/lib/constants/multi-project', () => ({
 vi.mock('common', async (importOriginal) => ({
   ...(await importOriginal<typeof import('common')>()),
   useParams: () => ({ ref: 'alpha' }),
-}))
-
-vi.mock('next/router', () => ({
-  useRouter: () => ({ route: '/project/[ref]/editor', query: { ref: 'alpha' }, push: vi.fn() }),
 }))
 
 vi.mock('@/hooks/misc/useSelectedProject', () => ({
@@ -64,6 +61,8 @@ vi.mock('@/components/ui/OrganizationProjectSelector', () => ({
     ) => ReactNode
   }) => <div data-testid="project-selector">{renderActions?.(() => {}, { embedded: true })}</div>,
 }))
+
+const render = (ui: React.ReactElement) => customRender(ui, { initialUrl: '/project/alpha/editor' })
 
 describe('ProjectDropdown, self-hosted', () => {
   beforeEach(() => {

@@ -62,13 +62,11 @@ jobs:
             type=raw,value=platform,enable=${{ github.ref == 'refs/heads/main' && inputs.multi_project == true }}
             type=ref,event=branch,enable=${{ github.ref != 'refs/heads/main' }}
 
-      # apps/studio/Dockerfile declares one ARG, STUDIO_FRAMEWORK, and defaults
-      # it to `next`. Upstream passes no build-args and rides that default.
-      # This fork pins it instead: only the Next routes are built and exercised
-      # here, so a change to the Dockerfile's default must not silently start
-      # shipping the TanStack build with no diff in this file to show for it.
-      # NEXT_PUBLIC_IS_MULTI_PROJECT is the fork's own ARG: `true` only when a
-      # manual run asks for it, so a push to main always builds it off.
+      # Studio builds with TanStack Start (Vite + Nitro) only; upstream removed
+      # the Next.js build and its STUDIO_FRAMEWORK arg in the 2026-12 sync.
+      # NEXT_PUBLIC_IS_MULTI_PROJECT is the fork's own ARG (declared in the
+      # Dockerfile's `build` stage; Vite inlines it): `true` only when a manual
+      # run asks for it, so a push to main always builds it off.
       - id: build
         uses: docker/build-push-action@v6
         with:
@@ -78,7 +76,6 @@ jobs:
           platforms: linux/amd64
           push: true
           build-args: |
-            STUDIO_FRAMEWORK=next
             NEXT_PUBLIC_IS_MULTI_PROJECT=${{ inputs.multi_project && 'true' || 'false' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}

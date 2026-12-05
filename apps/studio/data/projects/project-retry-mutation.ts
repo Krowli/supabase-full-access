@@ -6,7 +6,7 @@ import { useInvalidateProjectsInfiniteQuery } from './org-projects-infinite-quer
 import type { Project } from './project-detail-query'
 import { fetchPost } from '@/data/fetchers'
 import { API_URL } from '@/lib/constants'
-import { StudioError } from '@/lib/errors/studio-errors'
+import { isStudioError, type StudioError } from '@/lib/errors/studio-errors'
 import type { UseCustomMutationOptions } from '@/types'
 
 /**
@@ -22,7 +22,7 @@ export async function retryProject({ projectRef }: ProjectRetryVariables) {
     `${API_URL}/platform/projects/${projectRef}/retry`,
     {}
   )
-  if (response instanceof StudioError) throw response
+  if (isStudioError(response)) throw response
   return response
 }
 

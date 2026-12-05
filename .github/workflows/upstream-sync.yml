@@ -95,7 +95,7 @@ jobs:
             echo
             echo "## Before merging"
             echo "- [ ] Resolve conflicts. Regenerate \`apps/studio/routeTree.gen.ts\` with the generator instead of hand-merging; re-check \`apps/studio/.github/eslint-rule-baselines.json\`, \`apps/studio/turbo.jsonc\` and the gate edits listed in FORK.md."
-            echo "- [ ] \`npx -y pnpm@11.13.1 --filter studio test\` and \`npx -y pnpm@11.13.1 --filter studio typecheck\` are green."
+            echo "- [ ] \`npx -y pnpm@12.21.0 --filter studio test\` and \`npx -y pnpm@12.21.0 --filter studio typecheck\` are green."
             echo "- [ ] After merging, wait for the image build on \`main\` and pin the new tag in Coolify."
             echo
             echo "## Incoming commits (newest first, at most 100)"

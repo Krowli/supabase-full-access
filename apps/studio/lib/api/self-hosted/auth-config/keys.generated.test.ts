@@ -181,7 +181,7 @@ describe('api/self-hosted/auth-config/keys.generated', () => {
   it('is sorted and free of duplicates', () => {
     const keys = Object.keys(PLATFORM_CONFIG_TYPES)
 
-    expect(keys).toHaveLength(242)
+    expect(keys).toHaveLength(243)
     expect(new Set(keys).size).toBe(keys.length)
     expect(keys).toEqual([...keys].sort())
   })

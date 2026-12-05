@@ -14,8 +14,10 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as AuthorizeRouteImport } from './routes/authorize'
 import { Route as AwsMarketplaceOnboardingRouteImport } from './routes/aws-marketplace-onboarding'
+import { Route as BuilderdayRouteImport } from './routes/builderday'
 import { Route as ClaimProjectRouteImport } from './routes/claim-project'
 import { Route as JoinRouteImport } from './routes/join'
+import { Route as LaunchWeekRouteImport } from './routes/launch-week'
 import { Route as LogoutRouteImport } from './routes/logout'
 import { Route as MaintenanceRouteImport } from './routes/maintenance'
 import { Route as NewProjectRouteImport } from './routes/new-project'
@@ -42,7 +44,6 @@ import { Route as ApiGetDeploymentCommitRouteImport } from './routes/api/get-dep
 import { Route as ApiGetIpAddressRouteImport } from './routes/api/get-ip-address'
 import { Route as ApiGetS3KeysRouteImport } from './routes/api/get-s3-keys'
 import { Route as ApiGetUtcTimeRouteImport } from './routes/api/get-utc-time'
-import { Route as ApiParseQueryRouteImport } from './routes/api/parse-query'
 import { Route as ApiScopedAccessTokenPermissionsRouteImport } from './routes/api/scoped-access-token-permissions'
 import { Route as ApiStatusPageRouteImport } from './routes/api/status-page'
 import { Route as IntegrationsVercelRouteImport } from './routes/integrations/vercel'
@@ -62,7 +63,6 @@ import { Route as AppSupportLinkRouteImport } from './routes/_app/support/link'
 import { Route as AppSupportNewRouteImport } from './routes/_app/support/new'
 import { Route as AuthCliLoginRouteImport } from './routes/_auth/cli/login'
 import { Route as ApiAiDocsRouteImport } from './routes/api/ai/docs'
-import { Route as ApiConnectIndexRouteImport } from './routes/api/connect/index'
 import { Route as ApiContentGraphqlRouteImport } from './routes/api/content/graphql'
 import { Route as ApiEdgeFunctionsTestRouteImport } from './routes/api/edge-functions/test'
 import { Route as ApiIntegrationsStripeSyncRouteImport } from './routes/api/integrations/stripe-sync'
@@ -81,6 +81,7 @@ import { Route as ProjectRefEditorRouteImport } from './routes/project/$ref/edit
 import { Route as ProjectRefExplorerRouteImport } from './routes/project/$ref/explorer'
 import { Route as ProjectRefFunctionsRouteImport } from './routes/project/$ref/functions'
 import { Route as ProjectRefIntegrationsRouteImport } from './routes/project/$ref/integrations'
+import { Route as ProjectRefIssuesRouteImport } from './routes/project/$ref/issues'
 import { Route as ProjectRefLogsRouteImport } from './routes/project/$ref/logs'
 import { Route as ProjectRefMergeRouteImport } from './routes/project/$ref/merge'
 import { Route as ProjectRefObservabilityRouteImport } from './routes/project/$ref/observability'
@@ -106,13 +107,10 @@ import { Route as AppOrgSlugUsageRouteImport } from './routes/_app/org/$slug/usa
 import { Route as ApiAiCodeCompleteRouteImport } from './routes/api/ai/code/complete'
 import { Route as ApiAiFeedbackClassifyRouteImport } from './routes/api/ai/feedback/classify'
 import { Route as ApiAiFeedbackRateRouteImport } from './routes/api/ai/feedback/rate'
-import { Route as ApiAiOnboardingDesignRouteImport } from './routes/api/ai/onboarding/design'
 import { Route as ApiAiSqlCheckApiKeyRouteImport } from './routes/api/ai/sql/check-api-key'
 import { Route as ApiAiSqlCronV2RouteImport } from './routes/api/ai/sql/cron-v2'
 import { Route as ApiAiSqlFilterV1RouteImport } from './routes/api/ai/sql/filter-v1'
 import { Route as ApiAiSqlGenerateV4RouteImport } from './routes/api/ai/sql/generate-v4'
-import { Route as ApiAiSqlParseClientCodeRouteImport } from './routes/api/ai/sql/parse-client-code'
-import { Route as ApiAiSqlPolicyRouteImport } from './routes/api/ai/sql/policy'
 import { Route as ApiAiSqlTitleV2RouteImport } from './routes/api/ai/sql/title-v2'
 import { Route as ApiPlatformIntegrationsSlugRouteImport } from './routes/api/platform/integrations/$slug'
 import { Route as ApiPlatformOrganizationsIndexRouteImport } from './routes/api/platform/organizations/index'
@@ -166,6 +164,8 @@ import { Route as ProjectRefFunctionsFunctionSlugRouteImport } from './routes/pr
 import { Route as ProjectRefFunctionsNewRouteImport } from './routes/project/$ref/functions/new'
 import { Route as ProjectRefFunctionsSecretsRouteImport } from './routes/project/$ref/functions/secrets'
 import { Route as ProjectRefIntegrationsIndexRouteImport } from './routes/project/$ref/integrations/index'
+import { Route as ProjectRefIssuesIndexRouteImport } from './routes/project/$ref/issues/index'
+import { Route as ProjectRefIssuesIdRouteImport } from './routes/project/$ref/issues/$id'
 import { Route as ProjectRefLogsIndexRouteImport } from './routes/project/$ref/logs/index'
 import { Route as ProjectRefLogsAuthLogsRouteImport } from './routes/project/$ref/logs/auth-logs'
 import { Route as ProjectRefLogsCronLogsRouteImport } from './routes/project/$ref/logs/cron-logs'
@@ -190,10 +190,10 @@ import { Route as ProjectRefObservabilityConnectionsRouteImport } from './routes
 import { Route as ProjectRefObservabilityDatabaseRouteImport } from './routes/project/$ref/observability/database'
 import { Route as ProjectRefObservabilityEdgeFunctionsRouteImport } from './routes/project/$ref/observability/edge-functions'
 import { Route as ProjectRefObservabilityPostgrestRouteImport } from './routes/project/$ref/observability/postgrest'
-import { Route as ProjectRefObservabilityQueryInsightsRouteImport } from './routes/project/$ref/observability/query-insights'
 import { Route as ProjectRefObservabilityQueryPerformanceRouteImport } from './routes/project/$ref/observability/query-performance'
 import { Route as ProjectRefObservabilityRealtimeRouteImport } from './routes/project/$ref/observability/realtime'
 import { Route as ProjectRefObservabilityStorageRouteImport } from './routes/project/$ref/observability/storage'
+import { Route as ProjectRefObservabilityWarehouseRouteImport } from './routes/project/$ref/observability/warehouse'
 import { Route as ProjectRefRealtimeInspectorRouteImport } from './routes/project/$ref/realtime/inspector'
 import { Route as ProjectRefRealtimePoliciesRouteImport } from './routes/project/$ref/realtime/policies'
 import { Route as ProjectRefRealtimeSettingsRouteImport } from './routes/project/$ref/realtime/settings'
@@ -224,16 +224,6 @@ import { Route as ApiPlatformIntegrationsGithubAuthorizationRouteImport } from '
 import { Route as ApiPlatformIntegrationsGithubConnectionsRouteImport } from './routes/api/platform/integrations/github/connections'
 import { Route as ApiPlatformIntegrationsGithubRepositoriesRouteImport } from './routes/api/platform/integrations/github/repositories'
 import { Route as ApiPlatformOrganizationsSlugProjectsRouteImport } from './routes/api/platform/organizations/$slug/projects'
-import { Route as ApiPlatformPgMetaRefColumnPrivilegesRouteImport } from './routes/api/platform/pg-meta/$ref/column-privileges'
-import { Route as ApiPlatformPgMetaRefExtensionsRouteImport } from './routes/api/platform/pg-meta/$ref/extensions'
-import { Route as ApiPlatformPgMetaRefForeignTablesRouteImport } from './routes/api/platform/pg-meta/$ref/foreign-tables'
-import { Route as ApiPlatformPgMetaRefMaterializedViewsRouteImport } from './routes/api/platform/pg-meta/$ref/materialized-views'
-import { Route as ApiPlatformPgMetaRefPoliciesRouteImport } from './routes/api/platform/pg-meta/$ref/policies'
-import { Route as ApiPlatformPgMetaRefPublicationsRouteImport } from './routes/api/platform/pg-meta/$ref/publications'
-import { Route as ApiPlatformPgMetaRefTablesRouteImport } from './routes/api/platform/pg-meta/$ref/tables'
-import { Route as ApiPlatformPgMetaRefTriggersRouteImport } from './routes/api/platform/pg-meta/$ref/triggers'
-import { Route as ApiPlatformPgMetaRefTypesRouteImport } from './routes/api/platform/pg-meta/$ref/types'
-import { Route as ApiPlatformPgMetaRefViewsRouteImport } from './routes/api/platform/pg-meta/$ref/views'
 import { Route as ApiPlatformProjectsRefIndexRouteImport } from './routes/api/platform/projects/$ref/index'
 import { Route as ApiPlatformProjectsRefDatabasesRouteImport } from './routes/api/platform/projects/$ref/databases'
 import { Route as ApiPlatformProjectsRefInfraMonitoringRouteImport } from './routes/api/platform/projects/$ref/infra-monitoring'
@@ -241,7 +231,6 @@ import { Route as ApiPlatformProjectsRefRetryRouteImport } from './routes/api/pl
 import { Route as ApiPlatformProjectsRefRunLintsRouteImport } from './routes/api/platform/projects/$ref/run-lints'
 import { Route as ApiPlatformProjectsRefSettingsRouteImport } from './routes/api/platform/projects/$ref/settings'
 import { Route as ApiPlatformProjectsRefStatusRouteImport } from './routes/api/platform/projects/$ref/status'
-import { Route as ApiPlatformPropsOrgSlugRouteImport } from './routes/api/platform/props/org/$slug'
 import { Route as ApiV1ProjectsRefApiKeysRouteImport } from './routes/api/v1/projects/$ref/api-keys'
 import { Route as IntegrationsVercelSlugDeployButtonNewProjectRouteImport } from './routes/integrations/vercel/$slug/deploy-button/new-project'
 import { Route as IntegrationsVercelSlugMarketplaceChooseProjectRouteImport } from './routes/integrations/vercel/$slug/marketplace/choose-project'
@@ -272,8 +261,6 @@ import { Route as ProjectRefFunctionsFunctionSlugInvocationsRouteImport } from '
 import { Route as ProjectRefFunctionsFunctionSlugLogsRouteImport } from './routes/project/$ref/functions/$functionSlug/logs'
 import { Route as ProjectRefIntegrationsIdIndexRouteImport } from './routes/project/$ref/integrations/$id/index'
 import { Route as ProjectRefLogsExplorerIndexRouteImport } from './routes/project/$ref/logs/explorer/index'
-import { Route as ProjectRefLogsExplorerRecentRouteImport } from './routes/project/$ref/logs/explorer/recent'
-import { Route as ProjectRefLogsExplorerSavedRouteImport } from './routes/project/$ref/logs/explorer/saved'
 import { Route as ProjectRefLogsExplorerTemplatesRouteImport } from './routes/project/$ref/logs/explorer/templates'
 import { Route as ProjectRefSettingsApiKeysIndexRouteImport } from './routes/project/$ref/settings/api-keys/index'
 import { Route as ProjectRefSettingsApiKeysLegacyRouteImport } from './routes/project/$ref/settings/api-keys/legacy'
@@ -297,8 +284,8 @@ import { Route as ApiPlatformProjectsRefAnalyticsLogDrainsRouteImport } from './
 import { Route as ApiPlatformProjectsRefApiKeysTemporaryRouteImport } from './routes/api/platform/projects/$ref/api-keys/temporary'
 import { Route as ApiPlatformProjectsRefApiGraphqlRouteImport } from './routes/api/platform/projects/$ref/api/graphql'
 import { Route as ApiPlatformProjectsRefApiRestRouteImport } from './routes/api/platform/projects/$ref/api/rest'
-import { Route as ApiPlatformProjectsRefBillingAddonsRouteImport } from './routes/api/platform/projects/$ref/billing/addons'
-import { Route as ApiPlatformProjectsRefConfigIndexRouteImport } from './routes/api/platform/projects/$ref/config/index'
+import { Route as ApiPlatformProjectsRefBackupsIndexRouteImport } from './routes/api/platform/projects/$ref/backups/index'
+import { Route as ApiPlatformProjectsRefBackupsRestoreRouteImport } from './routes/api/platform/projects/$ref/backups/restore'
 import { Route as ApiPlatformProjectsRefConfigPgbouncerRouteImport } from './routes/api/platform/projects/$ref/config/pgbouncer'
 import { Route as ApiPlatformProjectsRefConfigPostgrestRouteImport } from './routes/api/platform/projects/$ref/config/postgrest'
 import { Route as ApiPlatformProjectsRefConfigRealtimeRouteImport } from './routes/api/platform/projects/$ref/config/realtime'
@@ -306,8 +293,6 @@ import { Route as ApiPlatformProjectsRefConfigStorageRouteImport } from './route
 import { Route as ApiPlatformProjectsRefConfigSupavisorRouteImport } from './routes/api/platform/projects/$ref/config/supavisor'
 import { Route as ApiPlatformProjectsRefContentIndexRouteImport } from './routes/api/platform/projects/$ref/content/index'
 import { Route as ApiPlatformProjectsRefContentCountRouteImport } from './routes/api/platform/projects/$ref/content/count'
-import { Route as ApiPlatformPropsProjectRefIndexRouteImport } from './routes/api/platform/props/project/$ref/index'
-import { Route as ApiPlatformPropsProjectRefApiRouteImport } from './routes/api/platform/props/project/$ref/api'
 import { Route as ApiPlatformStorageRefBucketsIndexRouteImport } from './routes/api/platform/storage/$ref/buckets/index'
 import { Route as ApiPlatformStorageRefCredentialsIndexRouteImport } from './routes/api/platform/storage/$ref/credentials/index'
 import { Route as ApiPlatformStorageRefCredentialsIdRouteImport } from './routes/api/platform/storage/$ref/credentials/$id'
@@ -338,7 +323,6 @@ import { Route as ApiV1ProjectsRefFunctionsSlugIndexRouteImport } from './routes
 import { Route as ApiV1ProjectsRefFunctionsSlugBodyRouteImport } from './routes/api/v1/projects/$ref/functions/$slug/body'
 import { Route as ProjectRefIntegrationsIdPageIdChildIdIndexRouteImport } from './routes/project/$ref/integrations/$id/$pageId/$childId/index'
 import { Route as ApiPlatformStorageRefBucketsIdObjectsIndexRouteImport } from './routes/api/platform/storage/$ref/buckets/$id/objects/index'
-import { Route as ApiPlatformStorageRefBucketsIdObjectsDownloadRouteImport } from './routes/api/platform/storage/$ref/buckets/$id/objects/download'
 import { Route as ApiPlatformStorageRefBucketsIdObjectsListRouteImport } from './routes/api/platform/storage/$ref/buckets/$id/objects/list'
 import { Route as ApiPlatformStorageRefBucketsIdObjectsListV2RouteImport } from './routes/api/platform/storage/$ref/buckets/$id/objects/list-v2'
 import { Route as ApiPlatformStorageRefBucketsIdObjectsMoveRouteImport } from './routes/api/platform/storage/$ref/buckets/$id/objects/move'
@@ -374,6 +358,11 @@ const AwsMarketplaceOnboardingRoute =
     path: '/aws-marketplace-onboarding',
     getParentRoute: () => rootRouteImport,
   } as any)
+const BuilderdayRoute = BuilderdayRouteImport.update({
+  id: '/builderday',
+  path: '/builderday',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ClaimProjectRoute = ClaimProjectRouteImport.update({
   id: '/claim-project',
   path: '/claim-project',
@@ -382,6 +371,11 @@ const ClaimProjectRoute = ClaimProjectRouteImport.update({
 const JoinRoute = JoinRouteImport.update({
   id: '/join',
   path: '/join',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LaunchWeekRoute = LaunchWeekRouteImport.update({
+  id: '/launch-week',
+  path: '/launch-week',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LogoutRoute = LogoutRouteImport.update({
@@ -516,11 +510,6 @@ const ApiGetUtcTimeRoute = ApiGetUtcTimeRouteImport.update({
   path: '/api/get-utc-time',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiParseQueryRoute = ApiParseQueryRouteImport.update({
-  id: '/api/parse-query',
-  path: '/api/parse-query',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiScopedAccessTokenPermissionsRoute =
   ApiScopedAccessTokenPermissionsRouteImport.update({
     id: '/api/scoped-access-token-permissions',
@@ -617,11 +606,6 @@ const ApiAiDocsRoute = ApiAiDocsRouteImport.update({
   path: '/api/ai/docs',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiConnectIndexRoute = ApiConnectIndexRouteImport.update({
-  id: '/api/connect/',
-  path: '/api/connect/',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiContentGraphqlRoute = ApiContentGraphqlRouteImport.update({
   id: '/api/content/graphql',
   path: '/api/content/graphql',
@@ -714,6 +698,11 @@ const ProjectRefFunctionsRoute = ProjectRefFunctionsRouteImport.update({
 const ProjectRefIntegrationsRoute = ProjectRefIntegrationsRouteImport.update({
   id: '/integrations',
   path: '/integrations',
+  getParentRoute: () => ProjectRefRoute,
+} as any)
+const ProjectRefIssuesRoute = ProjectRefIssuesRouteImport.update({
+  id: '/issues',
+  path: '/issues',
   getParentRoute: () => ProjectRefRoute,
 } as any)
 const ProjectRefLogsRoute = ProjectRefLogsRouteImport.update({
@@ -843,11 +832,6 @@ const ApiAiFeedbackRateRoute = ApiAiFeedbackRateRouteImport.update({
   path: '/api/ai/feedback/rate',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiAiOnboardingDesignRoute = ApiAiOnboardingDesignRouteImport.update({
-  id: '/api/ai/onboarding/design',
-  path: '/api/ai/onboarding/design',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiAiSqlCheckApiKeyRoute = ApiAiSqlCheckApiKeyRouteImport.update({
   id: '/api/ai/sql/check-api-key',
   path: '/api/ai/sql/check-api-key',
@@ -866,16 +850,6 @@ const ApiAiSqlFilterV1Route = ApiAiSqlFilterV1RouteImport.update({
 const ApiAiSqlGenerateV4Route = ApiAiSqlGenerateV4RouteImport.update({
   id: '/api/ai/sql/generate-v4',
   path: '/api/ai/sql/generate-v4',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiAiSqlParseClientCodeRoute = ApiAiSqlParseClientCodeRouteImport.update({
-  id: '/api/ai/sql/parse-client-code',
-  path: '/api/ai/sql/parse-client-code',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiAiSqlPolicyRoute = ApiAiSqlPolicyRouteImport.update({
-  id: '/api/ai/sql/policy',
-  path: '/api/ai/sql/policy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAiSqlTitleV2Route = ApiAiSqlTitleV2RouteImport.update({
@@ -1172,6 +1146,16 @@ const ProjectRefIntegrationsIndexRoute =
     path: '/',
     getParentRoute: () => ProjectRefIntegrationsRoute,
   } as any)
+const ProjectRefIssuesIndexRoute = ProjectRefIssuesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ProjectRefIssuesRoute,
+} as any)
+const ProjectRefIssuesIdRoute = ProjectRefIssuesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ProjectRefIssuesRoute,
+} as any)
 const ProjectRefLogsIndexRoute = ProjectRefLogsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -1312,12 +1296,6 @@ const ProjectRefObservabilityPostgrestRoute =
     path: '/postgrest',
     getParentRoute: () => ProjectRefObservabilityRoute,
   } as any)
-const ProjectRefObservabilityQueryInsightsRoute =
-  ProjectRefObservabilityQueryInsightsRouteImport.update({
-    id: '/query-insights',
-    path: '/query-insights',
-    getParentRoute: () => ProjectRefObservabilityRoute,
-  } as any)
 const ProjectRefObservabilityQueryPerformanceRoute =
   ProjectRefObservabilityQueryPerformanceRouteImport.update({
     id: '/query-performance',
@@ -1334,6 +1312,12 @@ const ProjectRefObservabilityStorageRoute =
   ProjectRefObservabilityStorageRouteImport.update({
     id: '/storage',
     path: '/storage',
+    getParentRoute: () => ProjectRefObservabilityRoute,
+  } as any)
+const ProjectRefObservabilityWarehouseRoute =
+  ProjectRefObservabilityWarehouseRouteImport.update({
+    id: '/warehouse',
+    path: '/warehouse',
     getParentRoute: () => ProjectRefObservabilityRoute,
   } as any)
 const ProjectRefRealtimeInspectorRoute =
@@ -1508,66 +1492,6 @@ const ApiPlatformOrganizationsSlugProjectsRoute =
     path: '/api/platform/organizations/$slug/projects',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPlatformPgMetaRefColumnPrivilegesRoute =
-  ApiPlatformPgMetaRefColumnPrivilegesRouteImport.update({
-    id: '/api/platform/pg-meta/$ref/column-privileges',
-    path: '/api/platform/pg-meta/$ref/column-privileges',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPlatformPgMetaRefExtensionsRoute =
-  ApiPlatformPgMetaRefExtensionsRouteImport.update({
-    id: '/api/platform/pg-meta/$ref/extensions',
-    path: '/api/platform/pg-meta/$ref/extensions',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPlatformPgMetaRefForeignTablesRoute =
-  ApiPlatformPgMetaRefForeignTablesRouteImport.update({
-    id: '/api/platform/pg-meta/$ref/foreign-tables',
-    path: '/api/platform/pg-meta/$ref/foreign-tables',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPlatformPgMetaRefMaterializedViewsRoute =
-  ApiPlatformPgMetaRefMaterializedViewsRouteImport.update({
-    id: '/api/platform/pg-meta/$ref/materialized-views',
-    path: '/api/platform/pg-meta/$ref/materialized-views',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPlatformPgMetaRefPoliciesRoute =
-  ApiPlatformPgMetaRefPoliciesRouteImport.update({
-    id: '/api/platform/pg-meta/$ref/policies',
-    path: '/api/platform/pg-meta/$ref/policies',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPlatformPgMetaRefPublicationsRoute =
-  ApiPlatformPgMetaRefPublicationsRouteImport.update({
-    id: '/api/platform/pg-meta/$ref/publications',
-    path: '/api/platform/pg-meta/$ref/publications',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPlatformPgMetaRefTablesRoute =
-  ApiPlatformPgMetaRefTablesRouteImport.update({
-    id: '/api/platform/pg-meta/$ref/tables',
-    path: '/api/platform/pg-meta/$ref/tables',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPlatformPgMetaRefTriggersRoute =
-  ApiPlatformPgMetaRefTriggersRouteImport.update({
-    id: '/api/platform/pg-meta/$ref/triggers',
-    path: '/api/platform/pg-meta/$ref/triggers',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPlatformPgMetaRefTypesRoute =
-  ApiPlatformPgMetaRefTypesRouteImport.update({
-    id: '/api/platform/pg-meta/$ref/types',
-    path: '/api/platform/pg-meta/$ref/types',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPlatformPgMetaRefViewsRoute =
-  ApiPlatformPgMetaRefViewsRouteImport.update({
-    id: '/api/platform/pg-meta/$ref/views',
-    path: '/api/platform/pg-meta/$ref/views',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const ApiPlatformProjectsRefIndexRoute =
   ApiPlatformProjectsRefIndexRouteImport.update({
     id: '/api/platform/projects/$ref/',
@@ -1610,11 +1534,6 @@ const ApiPlatformProjectsRefStatusRoute =
     path: '/api/platform/projects/$ref/status',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPlatformPropsOrgSlugRoute = ApiPlatformPropsOrgSlugRouteImport.update({
-  id: '/api/platform/props/org/$slug',
-  path: '/api/platform/props/org/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiV1ProjectsRefApiKeysRoute = ApiV1ProjectsRefApiKeysRouteImport.update({
   id: '/api/v1/projects/$ref/api-keys',
   path: '/api/v1/projects/$ref/api-keys',
@@ -1794,18 +1713,6 @@ const ProjectRefLogsExplorerIndexRoute =
     path: '/explorer/',
     getParentRoute: () => ProjectRefLogsRoute,
   } as any)
-const ProjectRefLogsExplorerRecentRoute =
-  ProjectRefLogsExplorerRecentRouteImport.update({
-    id: '/explorer/recent',
-    path: '/explorer/recent',
-    getParentRoute: () => ProjectRefLogsRoute,
-  } as any)
-const ProjectRefLogsExplorerSavedRoute =
-  ProjectRefLogsExplorerSavedRouteImport.update({
-    id: '/explorer/saved',
-    path: '/explorer/saved',
-    getParentRoute: () => ProjectRefLogsRoute,
-  } as any)
 const ProjectRefLogsExplorerTemplatesRoute =
   ProjectRefLogsExplorerTemplatesRouteImport.update({
     id: '/explorer/templates',
@@ -1944,16 +1851,16 @@ const ApiPlatformProjectsRefApiRestRoute =
     path: '/api/platform/projects/$ref/api/rest',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPlatformProjectsRefBillingAddonsRoute =
-  ApiPlatformProjectsRefBillingAddonsRouteImport.update({
-    id: '/api/platform/projects/$ref/billing/addons',
-    path: '/api/platform/projects/$ref/billing/addons',
+const ApiPlatformProjectsRefBackupsIndexRoute =
+  ApiPlatformProjectsRefBackupsIndexRouteImport.update({
+    id: '/api/platform/projects/$ref/backups/',
+    path: '/api/platform/projects/$ref/backups/',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPlatformProjectsRefConfigIndexRoute =
-  ApiPlatformProjectsRefConfigIndexRouteImport.update({
-    id: '/api/platform/projects/$ref/config/',
-    path: '/api/platform/projects/$ref/config/',
+const ApiPlatformProjectsRefBackupsRestoreRoute =
+  ApiPlatformProjectsRefBackupsRestoreRouteImport.update({
+    id: '/api/platform/projects/$ref/backups/restore',
+    path: '/api/platform/projects/$ref/backups/restore',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPlatformProjectsRefConfigPgbouncerRoute =
@@ -1996,18 +1903,6 @@ const ApiPlatformProjectsRefContentCountRoute =
   ApiPlatformProjectsRefContentCountRouteImport.update({
     id: '/api/platform/projects/$ref/content/count',
     path: '/api/platform/projects/$ref/content/count',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPlatformPropsProjectRefIndexRoute =
-  ApiPlatformPropsProjectRefIndexRouteImport.update({
-    id: '/api/platform/props/project/$ref/',
-    path: '/api/platform/props/project/$ref/',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPlatformPropsProjectRefApiRoute =
-  ApiPlatformPropsProjectRefApiRouteImport.update({
-    id: '/api/platform/props/project/$ref/api',
-    path: '/api/platform/props/project/$ref/api',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPlatformStorageRefBucketsIndexRoute =
@@ -2190,12 +2085,6 @@ const ApiPlatformStorageRefBucketsIdObjectsIndexRoute =
     path: '/api/platform/storage/$ref/buckets/$id/objects/',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPlatformStorageRefBucketsIdObjectsDownloadRoute =
-  ApiPlatformStorageRefBucketsIdObjectsDownloadRouteImport.update({
-    id: '/api/platform/storage/$ref/buckets/$id/objects/download',
-    path: '/api/platform/storage/$ref/buckets/$id/objects/download',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const ApiPlatformStorageRefBucketsIdObjectsListRoute =
   ApiPlatformStorageRefBucketsIdObjectsListRouteImport.update({
     id: '/api/platform/storage/$ref/buckets/$id/objects/list',
@@ -2261,8 +2150,10 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/authorize': typeof AuthorizeRoute
   '/aws-marketplace-onboarding': typeof AwsMarketplaceOnboardingRoute
+  '/builderday': typeof BuilderdayRoute
   '/claim-project': typeof ClaimProjectRoute
   '/join': typeof JoinRoute
+  '/launch-week': typeof LaunchWeekRoute
   '/logout': typeof LogoutRoute
   '/maintenance': typeof MaintenanceRoute
   '/new-project': typeof NewProjectRoute
@@ -2289,7 +2180,6 @@ export interface FileRoutesByFullPath {
   '/api/get-ip-address': typeof ApiGetIpAddressRoute
   '/api/get-s3-keys': typeof ApiGetS3KeysRoute
   '/api/get-utc-time': typeof ApiGetUtcTimeRoute
-  '/api/parse-query': typeof ApiParseQueryRoute
   '/api/scoped-access-token-permissions': typeof ApiScopedAccessTokenPermissionsRoute
   '/api/status-page': typeof ApiStatusPageRoute
   '/integrations/vercel': typeof IntegrationsVercelRouteWithChildren
@@ -2323,6 +2213,7 @@ export interface FileRoutesByFullPath {
   '/project/$ref/explorer': typeof ProjectRefExplorerRouteWithChildren
   '/project/$ref/functions': typeof ProjectRefFunctionsRouteWithChildren
   '/project/$ref/integrations': typeof ProjectRefIntegrationsRouteWithChildren
+  '/project/$ref/issues': typeof ProjectRefIssuesRouteWithChildren
   '/project/$ref/logs': typeof ProjectRefLogsRouteWithChildren
   '/project/$ref/merge': typeof ProjectRefMergeRoute
   '/project/$ref/observability': typeof ProjectRefObservabilityRouteWithChildren
@@ -2333,7 +2224,6 @@ export interface FileRoutesByFullPath {
   '/project/_/$': typeof ProjectChar91_Char93SplatRoute
   '/new/': typeof AppNewIndexRoute
   '/org/': typeof AppOrgIndexRoute
-  '/api/connect/': typeof ApiConnectIndexRoute
   '/api/mcp/': typeof ApiMcpIndexRoute
   '/project/$ref/': typeof ProjectRefIndexRoute
   '/account/tokens/scoped': typeof AppAccountTokensScopedRoute
@@ -2351,13 +2241,10 @@ export interface FileRoutesByFullPath {
   '/api/ai/code/complete': typeof ApiAiCodeCompleteRoute
   '/api/ai/feedback/classify': typeof ApiAiFeedbackClassifyRoute
   '/api/ai/feedback/rate': typeof ApiAiFeedbackRateRoute
-  '/api/ai/onboarding/design': typeof ApiAiOnboardingDesignRoute
   '/api/ai/sql/check-api-key': typeof ApiAiSqlCheckApiKeyRoute
   '/api/ai/sql/cron-v2': typeof ApiAiSqlCronV2Route
   '/api/ai/sql/filter-v1': typeof ApiAiSqlFilterV1Route
   '/api/ai/sql/generate-v4': typeof ApiAiSqlGenerateV4Route
-  '/api/ai/sql/parse-client-code': typeof ApiAiSqlParseClientCodeRoute
-  '/api/ai/sql/policy': typeof ApiAiSqlPolicyRoute
   '/api/ai/sql/title-v2': typeof ApiAiSqlTitleV2Route
   '/api/platform/integrations/$slug': typeof ApiPlatformIntegrationsSlugRoute
   '/api/platform/telemetry/event': typeof ApiPlatformTelemetryEventRoute
@@ -2401,6 +2288,7 @@ export interface FileRoutesByFullPath {
   '/project/$ref/functions/$functionSlug': typeof ProjectRefFunctionsFunctionSlugRouteWithChildren
   '/project/$ref/functions/new': typeof ProjectRefFunctionsNewRoute
   '/project/$ref/functions/secrets': typeof ProjectRefFunctionsSecretsRoute
+  '/project/$ref/issues/$id': typeof ProjectRefIssuesIdRoute
   '/project/$ref/logs/auth-logs': typeof ProjectRefLogsAuthLogsRoute
   '/project/$ref/logs/cron-logs': typeof ProjectRefLogsCronLogsRoute
   '/project/$ref/logs/dedicated-pooler-logs': typeof ProjectRefLogsDedicatedPoolerLogsRoute
@@ -2423,10 +2311,10 @@ export interface FileRoutesByFullPath {
   '/project/$ref/observability/database': typeof ProjectRefObservabilityDatabaseRoute
   '/project/$ref/observability/edge-functions': typeof ProjectRefObservabilityEdgeFunctionsRoute
   '/project/$ref/observability/postgrest': typeof ProjectRefObservabilityPostgrestRoute
-  '/project/$ref/observability/query-insights': typeof ProjectRefObservabilityQueryInsightsRoute
   '/project/$ref/observability/query-performance': typeof ProjectRefObservabilityQueryPerformanceRoute
   '/project/$ref/observability/realtime': typeof ProjectRefObservabilityRealtimeRoute
   '/project/$ref/observability/storage': typeof ProjectRefObservabilityStorageRoute
+  '/project/$ref/observability/warehouse': typeof ProjectRefObservabilityWarehouseRoute
   '/project/$ref/realtime/inspector': typeof ProjectRefRealtimeInspectorRoute
   '/project/$ref/realtime/policies': typeof ProjectRefRealtimePoliciesRoute
   '/project/$ref/realtime/settings': typeof ProjectRefRealtimeSettingsRoute
@@ -2455,6 +2343,7 @@ export interface FileRoutesByFullPath {
   '/project/$ref/explorer/': typeof ProjectRefExplorerIndexRoute
   '/project/$ref/functions/': typeof ProjectRefFunctionsIndexRoute
   '/project/$ref/integrations/': typeof ProjectRefIntegrationsIndexRoute
+  '/project/$ref/issues/': typeof ProjectRefIssuesIndexRoute
   '/project/$ref/logs/': typeof ProjectRefLogsIndexRoute
   '/project/$ref/observability/': typeof ProjectRefObservabilityIndexRoute
   '/project/$ref/sql/': typeof ProjectRefSqlIndexRoute
@@ -2469,23 +2358,12 @@ export interface FileRoutesByFullPath {
   '/api/platform/integrations/github/connections': typeof ApiPlatformIntegrationsGithubConnectionsRoute
   '/api/platform/integrations/github/repositories': typeof ApiPlatformIntegrationsGithubRepositoriesRoute
   '/api/platform/organizations/$slug/projects': typeof ApiPlatformOrganizationsSlugProjectsRoute
-  '/api/platform/pg-meta/$ref/column-privileges': typeof ApiPlatformPgMetaRefColumnPrivilegesRoute
-  '/api/platform/pg-meta/$ref/extensions': typeof ApiPlatformPgMetaRefExtensionsRoute
-  '/api/platform/pg-meta/$ref/foreign-tables': typeof ApiPlatformPgMetaRefForeignTablesRoute
-  '/api/platform/pg-meta/$ref/materialized-views': typeof ApiPlatformPgMetaRefMaterializedViewsRoute
-  '/api/platform/pg-meta/$ref/policies': typeof ApiPlatformPgMetaRefPoliciesRoute
-  '/api/platform/pg-meta/$ref/publications': typeof ApiPlatformPgMetaRefPublicationsRoute
-  '/api/platform/pg-meta/$ref/tables': typeof ApiPlatformPgMetaRefTablesRoute
-  '/api/platform/pg-meta/$ref/triggers': typeof ApiPlatformPgMetaRefTriggersRoute
-  '/api/platform/pg-meta/$ref/types': typeof ApiPlatformPgMetaRefTypesRoute
-  '/api/platform/pg-meta/$ref/views': typeof ApiPlatformPgMetaRefViewsRoute
   '/api/platform/projects/$ref/databases': typeof ApiPlatformProjectsRefDatabasesRoute
   '/api/platform/projects/$ref/infra-monitoring': typeof ApiPlatformProjectsRefInfraMonitoringRoute
   '/api/platform/projects/$ref/retry': typeof ApiPlatformProjectsRefRetryRoute
   '/api/platform/projects/$ref/run-lints': typeof ApiPlatformProjectsRefRunLintsRoute
   '/api/platform/projects/$ref/settings': typeof ApiPlatformProjectsRefSettingsRoute
   '/api/platform/projects/$ref/status': typeof ApiPlatformProjectsRefStatusRoute
-  '/api/platform/props/org/$slug': typeof ApiPlatformPropsOrgSlugRoute
   '/api/v1/projects/$ref/api-keys': typeof ApiV1ProjectsRefApiKeysRouteWithChildren
   '/integrations/vercel/$slug/deploy-button/new-project': typeof IntegrationsVercelSlugDeployButtonNewProjectRoute
   '/integrations/vercel/$slug/marketplace/choose-project': typeof IntegrationsVercelSlugMarketplaceChooseProjectRoute
@@ -2508,8 +2386,6 @@ export interface FileRoutesByFullPath {
   '/project/$ref/functions/$functionSlug/details': typeof ProjectRefFunctionsFunctionSlugDetailsRoute
   '/project/$ref/functions/$functionSlug/invocations': typeof ProjectRefFunctionsFunctionSlugInvocationsRoute
   '/project/$ref/functions/$functionSlug/logs': typeof ProjectRefFunctionsFunctionSlugLogsRoute
-  '/project/$ref/logs/explorer/recent': typeof ProjectRefLogsExplorerRecentRoute
-  '/project/$ref/logs/explorer/saved': typeof ProjectRefLogsExplorerSavedRoute
   '/project/$ref/logs/explorer/templates': typeof ProjectRefLogsExplorerTemplatesRoute
   '/project/$ref/settings/api-keys/legacy': typeof ProjectRefSettingsApiKeysLegacyRoute
   '/project/$ref/settings/billing/usage': typeof ProjectRefSettingsBillingUsageRoute
@@ -2542,14 +2418,13 @@ export interface FileRoutesByFullPath {
   '/api/platform/projects/$ref/api-keys/temporary': typeof ApiPlatformProjectsRefApiKeysTemporaryRoute
   '/api/platform/projects/$ref/api/graphql': typeof ApiPlatformProjectsRefApiGraphqlRoute
   '/api/platform/projects/$ref/api/rest': typeof ApiPlatformProjectsRefApiRestRoute
-  '/api/platform/projects/$ref/billing/addons': typeof ApiPlatformProjectsRefBillingAddonsRoute
+  '/api/platform/projects/$ref/backups/restore': typeof ApiPlatformProjectsRefBackupsRestoreRoute
   '/api/platform/projects/$ref/config/pgbouncer': typeof ApiPlatformProjectsRefConfigPgbouncerRoute
   '/api/platform/projects/$ref/config/postgrest': typeof ApiPlatformProjectsRefConfigPostgrestRoute
   '/api/platform/projects/$ref/config/realtime': typeof ApiPlatformProjectsRefConfigRealtimeRoute
   '/api/platform/projects/$ref/config/storage': typeof ApiPlatformProjectsRefConfigStorageRoute
   '/api/platform/projects/$ref/config/supavisor': typeof ApiPlatformProjectsRefConfigSupavisorRoute
   '/api/platform/projects/$ref/content/count': typeof ApiPlatformProjectsRefContentCountRoute
-  '/api/platform/props/project/$ref/api': typeof ApiPlatformPropsProjectRefApiRoute
   '/api/platform/storage/$ref/credentials/$id': typeof ApiPlatformStorageRefCredentialsIdRoute
   '/api/v1/projects/$ref/api-keys/$id': typeof ApiV1ProjectsRefApiKeysIdRoute
   '/api/v1/projects/$ref/database/migrations': typeof ApiV1ProjectsRefDatabaseMigrationsRoute
@@ -2560,9 +2435,8 @@ export interface FileRoutesByFullPath {
   '/project/$ref/storage/vectors/buckets/$bucketId': typeof ProjectRefStorageVectorsBucketsBucketIdRoute
   '/api/platform/auth/$ref/users/': typeof ApiPlatformAuthRefUsersIndexRoute
   '/api/platform/pg-meta/$ref/query/': typeof ApiPlatformPgMetaRefQueryIndexRoute
-  '/api/platform/projects/$ref/config/': typeof ApiPlatformProjectsRefConfigIndexRoute
+  '/api/platform/projects/$ref/backups/': typeof ApiPlatformProjectsRefBackupsIndexRoute
   '/api/platform/projects/$ref/content/': typeof ApiPlatformProjectsRefContentIndexRoute
-  '/api/platform/props/project/$ref/': typeof ApiPlatformPropsProjectRefIndexRoute
   '/api/platform/storage/$ref/buckets/': typeof ApiPlatformStorageRefBucketsIndexRoute
   '/api/platform/storage/$ref/credentials/': typeof ApiPlatformStorageRefCredentialsIndexRoute
   '/api/platform/storage/$ref/vector-buckets/': typeof ApiPlatformStorageRefVectorBucketsIndexRoute
@@ -2584,7 +2458,6 @@ export interface FileRoutesByFullPath {
   '/api/platform/storage/$ref/vector-buckets/$id/': typeof ApiPlatformStorageRefVectorBucketsIdIndexRoute
   '/api/v1/projects/$ref/functions/$slug/': typeof ApiV1ProjectsRefFunctionsSlugIndexRoute
   '/project/$ref/integrations/$id/$pageId/$childId/': typeof ProjectRefIntegrationsIdPageIdChildIdIndexRoute
-  '/api/platform/storage/$ref/buckets/$id/objects/download': typeof ApiPlatformStorageRefBucketsIdObjectsDownloadRoute
   '/api/platform/storage/$ref/buckets/$id/objects/list': typeof ApiPlatformStorageRefBucketsIdObjectsListRoute
   '/api/platform/storage/$ref/buckets/$id/objects/list-v2': typeof ApiPlatformStorageRefBucketsIdObjectsListV2Route
   '/api/platform/storage/$ref/buckets/$id/objects/move': typeof ApiPlatformStorageRefBucketsIdObjectsMoveRoute
@@ -2601,8 +2474,10 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/authorize': typeof AuthorizeRoute
   '/aws-marketplace-onboarding': typeof AwsMarketplaceOnboardingRoute
+  '/builderday': typeof BuilderdayRoute
   '/claim-project': typeof ClaimProjectRoute
   '/join': typeof JoinRoute
+  '/launch-week': typeof LaunchWeekRoute
   '/logout': typeof LogoutRoute
   '/maintenance': typeof MaintenanceRoute
   '/new-project': typeof NewProjectRoute
@@ -2628,7 +2503,6 @@ export interface FileRoutesByTo {
   '/api/get-ip-address': typeof ApiGetIpAddressRoute
   '/api/get-s3-keys': typeof ApiGetS3KeysRoute
   '/api/get-utc-time': typeof ApiGetUtcTimeRoute
-  '/api/parse-query': typeof ApiParseQueryRoute
   '/api/scoped-access-token-permissions': typeof ApiScopedAccessTokenPermissionsRoute
   '/api/status-page': typeof ApiStatusPageRoute
   '/integrations/vercel': typeof IntegrationsVercelRouteWithChildren
@@ -2662,7 +2536,6 @@ export interface FileRoutesByTo {
   '/project/_/$': typeof ProjectChar91_Char93SplatRoute
   '/new': typeof AppNewIndexRoute
   '/org': typeof AppOrgIndexRoute
-  '/api/connect': typeof ApiConnectIndexRoute
   '/api/mcp': typeof ApiMcpIndexRoute
   '/project/$ref': typeof ProjectRefIndexRoute
   '/account/tokens/scoped': typeof AppAccountTokensScopedRoute
@@ -2680,13 +2553,10 @@ export interface FileRoutesByTo {
   '/api/ai/code/complete': typeof ApiAiCodeCompleteRoute
   '/api/ai/feedback/classify': typeof ApiAiFeedbackClassifyRoute
   '/api/ai/feedback/rate': typeof ApiAiFeedbackRateRoute
-  '/api/ai/onboarding/design': typeof ApiAiOnboardingDesignRoute
   '/api/ai/sql/check-api-key': typeof ApiAiSqlCheckApiKeyRoute
   '/api/ai/sql/cron-v2': typeof ApiAiSqlCronV2Route
   '/api/ai/sql/filter-v1': typeof ApiAiSqlFilterV1Route
   '/api/ai/sql/generate-v4': typeof ApiAiSqlGenerateV4Route
-  '/api/ai/sql/parse-client-code': typeof ApiAiSqlParseClientCodeRoute
-  '/api/ai/sql/policy': typeof ApiAiSqlPolicyRoute
   '/api/ai/sql/title-v2': typeof ApiAiSqlTitleV2Route
   '/api/platform/integrations/$slug': typeof ApiPlatformIntegrationsSlugRoute
   '/api/platform/telemetry/event': typeof ApiPlatformTelemetryEventRoute
@@ -2727,6 +2597,7 @@ export interface FileRoutesByTo {
   '/project/$ref/editor/new': typeof ProjectRefEditorNewRoute
   '/project/$ref/functions/new': typeof ProjectRefFunctionsNewRoute
   '/project/$ref/functions/secrets': typeof ProjectRefFunctionsSecretsRoute
+  '/project/$ref/issues/$id': typeof ProjectRefIssuesIdRoute
   '/project/$ref/logs/auth-logs': typeof ProjectRefLogsAuthLogsRoute
   '/project/$ref/logs/cron-logs': typeof ProjectRefLogsCronLogsRoute
   '/project/$ref/logs/dedicated-pooler-logs': typeof ProjectRefLogsDedicatedPoolerLogsRoute
@@ -2749,10 +2620,10 @@ export interface FileRoutesByTo {
   '/project/$ref/observability/database': typeof ProjectRefObservabilityDatabaseRoute
   '/project/$ref/observability/edge-functions': typeof ProjectRefObservabilityEdgeFunctionsRoute
   '/project/$ref/observability/postgrest': typeof ProjectRefObservabilityPostgrestRoute
-  '/project/$ref/observability/query-insights': typeof ProjectRefObservabilityQueryInsightsRoute
   '/project/$ref/observability/query-performance': typeof ProjectRefObservabilityQueryPerformanceRoute
   '/project/$ref/observability/realtime': typeof ProjectRefObservabilityRealtimeRoute
   '/project/$ref/observability/storage': typeof ProjectRefObservabilityStorageRoute
+  '/project/$ref/observability/warehouse': typeof ProjectRefObservabilityWarehouseRoute
   '/project/$ref/realtime/inspector': typeof ProjectRefRealtimeInspectorRoute
   '/project/$ref/realtime/policies': typeof ProjectRefRealtimePoliciesRoute
   '/project/$ref/realtime/settings': typeof ProjectRefRealtimeSettingsRoute
@@ -2780,6 +2651,7 @@ export interface FileRoutesByTo {
   '/project/$ref/explorer': typeof ProjectRefExplorerIndexRoute
   '/project/$ref/functions': typeof ProjectRefFunctionsIndexRoute
   '/project/$ref/integrations': typeof ProjectRefIntegrationsIndexRoute
+  '/project/$ref/issues': typeof ProjectRefIssuesIndexRoute
   '/project/$ref/logs': typeof ProjectRefLogsIndexRoute
   '/project/$ref/observability': typeof ProjectRefObservabilityIndexRoute
   '/project/$ref/sql': typeof ProjectRefSqlIndexRoute
@@ -2794,23 +2666,12 @@ export interface FileRoutesByTo {
   '/api/platform/integrations/github/connections': typeof ApiPlatformIntegrationsGithubConnectionsRoute
   '/api/platform/integrations/github/repositories': typeof ApiPlatformIntegrationsGithubRepositoriesRoute
   '/api/platform/organizations/$slug/projects': typeof ApiPlatformOrganizationsSlugProjectsRoute
-  '/api/platform/pg-meta/$ref/column-privileges': typeof ApiPlatformPgMetaRefColumnPrivilegesRoute
-  '/api/platform/pg-meta/$ref/extensions': typeof ApiPlatformPgMetaRefExtensionsRoute
-  '/api/platform/pg-meta/$ref/foreign-tables': typeof ApiPlatformPgMetaRefForeignTablesRoute
-  '/api/platform/pg-meta/$ref/materialized-views': typeof ApiPlatformPgMetaRefMaterializedViewsRoute
-  '/api/platform/pg-meta/$ref/policies': typeof ApiPlatformPgMetaRefPoliciesRoute
-  '/api/platform/pg-meta/$ref/publications': typeof ApiPlatformPgMetaRefPublicationsRoute
-  '/api/platform/pg-meta/$ref/tables': typeof ApiPlatformPgMetaRefTablesRoute
-  '/api/platform/pg-meta/$ref/triggers': typeof ApiPlatformPgMetaRefTriggersRoute
-  '/api/platform/pg-meta/$ref/types': typeof ApiPlatformPgMetaRefTypesRoute
-  '/api/platform/pg-meta/$ref/views': typeof ApiPlatformPgMetaRefViewsRoute
   '/api/platform/projects/$ref/databases': typeof ApiPlatformProjectsRefDatabasesRoute
   '/api/platform/projects/$ref/infra-monitoring': typeof ApiPlatformProjectsRefInfraMonitoringRoute
   '/api/platform/projects/$ref/retry': typeof ApiPlatformProjectsRefRetryRoute
   '/api/platform/projects/$ref/run-lints': typeof ApiPlatformProjectsRefRunLintsRoute
   '/api/platform/projects/$ref/settings': typeof ApiPlatformProjectsRefSettingsRoute
   '/api/platform/projects/$ref/status': typeof ApiPlatformProjectsRefStatusRoute
-  '/api/platform/props/org/$slug': typeof ApiPlatformPropsOrgSlugRoute
   '/api/v1/projects/$ref/api-keys': typeof ApiV1ProjectsRefApiKeysRouteWithChildren
   '/integrations/vercel/$slug/deploy-button/new-project': typeof IntegrationsVercelSlugDeployButtonNewProjectRoute
   '/integrations/vercel/$slug/marketplace/choose-project': typeof IntegrationsVercelSlugMarketplaceChooseProjectRoute
@@ -2833,8 +2694,6 @@ export interface FileRoutesByTo {
   '/project/$ref/functions/$functionSlug/details': typeof ProjectRefFunctionsFunctionSlugDetailsRoute
   '/project/$ref/functions/$functionSlug/invocations': typeof ProjectRefFunctionsFunctionSlugInvocationsRoute
   '/project/$ref/functions/$functionSlug/logs': typeof ProjectRefFunctionsFunctionSlugLogsRoute
-  '/project/$ref/logs/explorer/recent': typeof ProjectRefLogsExplorerRecentRoute
-  '/project/$ref/logs/explorer/saved': typeof ProjectRefLogsExplorerSavedRoute
   '/project/$ref/logs/explorer/templates': typeof ProjectRefLogsExplorerTemplatesRoute
   '/project/$ref/settings/api-keys/legacy': typeof ProjectRefSettingsApiKeysLegacyRoute
   '/project/$ref/settings/billing/usage': typeof ProjectRefSettingsBillingUsageRoute
@@ -2867,14 +2726,13 @@ export interface FileRoutesByTo {
   '/api/platform/projects/$ref/api-keys/temporary': typeof ApiPlatformProjectsRefApiKeysTemporaryRoute
   '/api/platform/projects/$ref/api/graphql': typeof ApiPlatformProjectsRefApiGraphqlRoute
   '/api/platform/projects/$ref/api/rest': typeof ApiPlatformProjectsRefApiRestRoute
-  '/api/platform/projects/$ref/billing/addons': typeof ApiPlatformProjectsRefBillingAddonsRoute
+  '/api/platform/projects/$ref/backups/restore': typeof ApiPlatformProjectsRefBackupsRestoreRoute
   '/api/platform/projects/$ref/config/pgbouncer': typeof ApiPlatformProjectsRefConfigPgbouncerRoute
   '/api/platform/projects/$ref/config/postgrest': typeof ApiPlatformProjectsRefConfigPostgrestRoute
   '/api/platform/projects/$ref/config/realtime': typeof ApiPlatformProjectsRefConfigRealtimeRoute
   '/api/platform/projects/$ref/config/storage': typeof ApiPlatformProjectsRefConfigStorageRoute
   '/api/platform/projects/$ref/config/supavisor': typeof ApiPlatformProjectsRefConfigSupavisorRoute
   '/api/platform/projects/$ref/content/count': typeof ApiPlatformProjectsRefContentCountRoute
-  '/api/platform/props/project/$ref/api': typeof ApiPlatformPropsProjectRefApiRoute
   '/api/platform/storage/$ref/credentials/$id': typeof ApiPlatformStorageRefCredentialsIdRoute
   '/api/v1/projects/$ref/api-keys/$id': typeof ApiV1ProjectsRefApiKeysIdRoute
   '/api/v1/projects/$ref/database/migrations': typeof ApiV1ProjectsRefDatabaseMigrationsRoute
@@ -2885,9 +2743,8 @@ export interface FileRoutesByTo {
   '/project/$ref/storage/vectors/buckets/$bucketId': typeof ProjectRefStorageVectorsBucketsBucketIdRoute
   '/api/platform/auth/$ref/users': typeof ApiPlatformAuthRefUsersIndexRoute
   '/api/platform/pg-meta/$ref/query': typeof ApiPlatformPgMetaRefQueryIndexRoute
-  '/api/platform/projects/$ref/config': typeof ApiPlatformProjectsRefConfigIndexRoute
+  '/api/platform/projects/$ref/backups': typeof ApiPlatformProjectsRefBackupsIndexRoute
   '/api/platform/projects/$ref/content': typeof ApiPlatformProjectsRefContentIndexRoute
-  '/api/platform/props/project/$ref': typeof ApiPlatformPropsProjectRefIndexRoute
   '/api/platform/storage/$ref/buckets': typeof ApiPlatformStorageRefBucketsIndexRoute
   '/api/platform/storage/$ref/credentials': typeof ApiPlatformStorageRefCredentialsIndexRoute
   '/api/platform/storage/$ref/vector-buckets': typeof ApiPlatformStorageRefVectorBucketsIndexRoute
@@ -2909,7 +2766,6 @@ export interface FileRoutesByTo {
   '/api/platform/storage/$ref/vector-buckets/$id': typeof ApiPlatformStorageRefVectorBucketsIdIndexRoute
   '/api/v1/projects/$ref/functions/$slug': typeof ApiV1ProjectsRefFunctionsSlugIndexRoute
   '/project/$ref/integrations/$id/$pageId/$childId': typeof ProjectRefIntegrationsIdPageIdChildIdIndexRoute
-  '/api/platform/storage/$ref/buckets/$id/objects/download': typeof ApiPlatformStorageRefBucketsIdObjectsDownloadRoute
   '/api/platform/storage/$ref/buckets/$id/objects/list': typeof ApiPlatformStorageRefBucketsIdObjectsListRoute
   '/api/platform/storage/$ref/buckets/$id/objects/list-v2': typeof ApiPlatformStorageRefBucketsIdObjectsListV2Route
   '/api/platform/storage/$ref/buckets/$id/objects/move': typeof ApiPlatformStorageRefBucketsIdObjectsMoveRoute
@@ -2929,8 +2785,10 @@ export interface FileRoutesById {
   '/_auth': typeof AuthRouteWithChildren
   '/authorize': typeof AuthorizeRoute
   '/aws-marketplace-onboarding': typeof AwsMarketplaceOnboardingRoute
+  '/builderday': typeof BuilderdayRoute
   '/claim-project': typeof ClaimProjectRoute
   '/join': typeof JoinRoute
+  '/launch-week': typeof LaunchWeekRoute
   '/logout': typeof LogoutRoute
   '/maintenance': typeof MaintenanceRoute
   '/new-project': typeof NewProjectRoute
@@ -2957,7 +2815,6 @@ export interface FileRoutesById {
   '/api/get-ip-address': typeof ApiGetIpAddressRoute
   '/api/get-s3-keys': typeof ApiGetS3KeysRoute
   '/api/get-utc-time': typeof ApiGetUtcTimeRoute
-  '/api/parse-query': typeof ApiParseQueryRoute
   '/api/scoped-access-token-permissions': typeof ApiScopedAccessTokenPermissionsRoute
   '/api/status-page': typeof ApiStatusPageRoute
   '/integrations/vercel': typeof IntegrationsVercelRouteWithChildren
@@ -2991,6 +2848,7 @@ export interface FileRoutesById {
   '/project/$ref/explorer': typeof ProjectRefExplorerRouteWithChildren
   '/project/$ref/functions': typeof ProjectRefFunctionsRouteWithChildren
   '/project/$ref/integrations': typeof ProjectRefIntegrationsRouteWithChildren
+  '/project/$ref/issues': typeof ProjectRefIssuesRouteWithChildren
   '/project/$ref/logs': typeof ProjectRefLogsRouteWithChildren
   '/project/$ref/merge': typeof ProjectRefMergeRoute
   '/project/$ref/observability': typeof ProjectRefObservabilityRouteWithChildren
@@ -3001,7 +2859,6 @@ export interface FileRoutesById {
   '/project/_/$': typeof ProjectChar91_Char93SplatRoute
   '/_app/new/': typeof AppNewIndexRoute
   '/_app/org/': typeof AppOrgIndexRoute
-  '/api/connect/': typeof ApiConnectIndexRoute
   '/api/mcp/': typeof ApiMcpIndexRoute
   '/project/$ref/': typeof ProjectRefIndexRoute
   '/_app/account/tokens/scoped': typeof AppAccountTokensScopedRoute
@@ -3019,13 +2876,10 @@ export interface FileRoutesById {
   '/api/ai/code/complete': typeof ApiAiCodeCompleteRoute
   '/api/ai/feedback/classify': typeof ApiAiFeedbackClassifyRoute
   '/api/ai/feedback/rate': typeof ApiAiFeedbackRateRoute
-  '/api/ai/onboarding/design': typeof ApiAiOnboardingDesignRoute
   '/api/ai/sql/check-api-key': typeof ApiAiSqlCheckApiKeyRoute
   '/api/ai/sql/cron-v2': typeof ApiAiSqlCronV2Route
   '/api/ai/sql/filter-v1': typeof ApiAiSqlFilterV1Route
   '/api/ai/sql/generate-v4': typeof ApiAiSqlGenerateV4Route
-  '/api/ai/sql/parse-client-code': typeof ApiAiSqlParseClientCodeRoute
-  '/api/ai/sql/policy': typeof ApiAiSqlPolicyRoute
   '/api/ai/sql/title-v2': typeof ApiAiSqlTitleV2Route
   '/api/platform/integrations/$slug': typeof ApiPlatformIntegrationsSlugRoute
   '/api/platform/telemetry/event': typeof ApiPlatformTelemetryEventRoute
@@ -3069,6 +2923,7 @@ export interface FileRoutesById {
   '/project/$ref/functions/$functionSlug': typeof ProjectRefFunctionsFunctionSlugRouteWithChildren
   '/project/$ref/functions/new': typeof ProjectRefFunctionsNewRoute
   '/project/$ref/functions/secrets': typeof ProjectRefFunctionsSecretsRoute
+  '/project/$ref/issues/$id': typeof ProjectRefIssuesIdRoute
   '/project/$ref/logs/auth-logs': typeof ProjectRefLogsAuthLogsRoute
   '/project/$ref/logs/cron-logs': typeof ProjectRefLogsCronLogsRoute
   '/project/$ref/logs/dedicated-pooler-logs': typeof ProjectRefLogsDedicatedPoolerLogsRoute
@@ -3091,10 +2946,10 @@ export interface FileRoutesById {
   '/project/$ref/observability/database': typeof ProjectRefObservabilityDatabaseRoute
   '/project/$ref/observability/edge-functions': typeof ProjectRefObservabilityEdgeFunctionsRoute
   '/project/$ref/observability/postgrest': typeof ProjectRefObservabilityPostgrestRoute
-  '/project/$ref/observability/query-insights': typeof ProjectRefObservabilityQueryInsightsRoute
   '/project/$ref/observability/query-performance': typeof ProjectRefObservabilityQueryPerformanceRoute
   '/project/$ref/observability/realtime': typeof ProjectRefObservabilityRealtimeRoute
   '/project/$ref/observability/storage': typeof ProjectRefObservabilityStorageRoute
+  '/project/$ref/observability/warehouse': typeof ProjectRefObservabilityWarehouseRoute
   '/project/$ref/realtime/inspector': typeof ProjectRefRealtimeInspectorRoute
   '/project/$ref/realtime/policies': typeof ProjectRefRealtimePoliciesRoute
   '/project/$ref/realtime/settings': typeof ProjectRefRealtimeSettingsRoute
@@ -3123,6 +2978,7 @@ export interface FileRoutesById {
   '/project/$ref/explorer/': typeof ProjectRefExplorerIndexRoute
   '/project/$ref/functions/': typeof ProjectRefFunctionsIndexRoute
   '/project/$ref/integrations/': typeof ProjectRefIntegrationsIndexRoute
+  '/project/$ref/issues/': typeof ProjectRefIssuesIndexRoute
   '/project/$ref/logs/': typeof ProjectRefLogsIndexRoute
   '/project/$ref/observability/': typeof ProjectRefObservabilityIndexRoute
   '/project/$ref/sql/': typeof ProjectRefSqlIndexRoute
@@ -3137,23 +2993,12 @@ export interface FileRoutesById {
   '/api/platform/integrations/github/connections': typeof ApiPlatformIntegrationsGithubConnectionsRoute
   '/api/platform/integrations/github/repositories': typeof ApiPlatformIntegrationsGithubRepositoriesRoute
   '/api/platform/organizations/$slug/projects': typeof ApiPlatformOrganizationsSlugProjectsRoute
-  '/api/platform/pg-meta/$ref/column-privileges': typeof ApiPlatformPgMetaRefColumnPrivilegesRoute
-  '/api/platform/pg-meta/$ref/extensions': typeof ApiPlatformPgMetaRefExtensionsRoute
-  '/api/platform/pg-meta/$ref/foreign-tables': typeof ApiPlatformPgMetaRefForeignTablesRoute
-  '/api/platform/pg-meta/$ref/materialized-views': typeof ApiPlatformPgMetaRefMaterializedViewsRoute
-  '/api/platform/pg-meta/$ref/policies': typeof ApiPlatformPgMetaRefPoliciesRoute
-  '/api/platform/pg-meta/$ref/publications': typeof ApiPlatformPgMetaRefPublicationsRoute
-  '/api/platform/pg-meta/$ref/tables': typeof ApiPlatformPgMetaRefTablesRoute
-  '/api/platform/pg-meta/$ref/triggers': typeof ApiPlatformPgMetaRefTriggersRoute
-  '/api/platform/pg-meta/$ref/types': typeof ApiPlatformPgMetaRefTypesRoute
-  '/api/platform/pg-meta/$ref/views': typeof ApiPlatformPgMetaRefViewsRoute
   '/api/platform/projects/$ref/databases': typeof ApiPlatformProjectsRefDatabasesRoute
   '/api/platform/projects/$ref/infra-monitoring': typeof ApiPlatformProjectsRefInfraMonitoringRoute
   '/api/platform/projects/$ref/retry': typeof ApiPlatformProjectsRefRetryRoute
   '/api/platform/projects/$ref/run-lints': typeof ApiPlatformProjectsRefRunLintsRoute
   '/api/platform/projects/$ref/settings': typeof ApiPlatformProjectsRefSettingsRoute
   '/api/platform/projects/$ref/status': typeof ApiPlatformProjectsRefStatusRoute
-  '/api/platform/props/org/$slug': typeof ApiPlatformPropsOrgSlugRoute
   '/api/v1/projects/$ref/api-keys': typeof ApiV1ProjectsRefApiKeysRouteWithChildren
   '/integrations/vercel/$slug/deploy-button/new-project': typeof IntegrationsVercelSlugDeployButtonNewProjectRoute
   '/integrations/vercel/$slug/marketplace/choose-project': typeof IntegrationsVercelSlugMarketplaceChooseProjectRoute
@@ -3176,8 +3021,6 @@ export interface FileRoutesById {
   '/project/$ref/functions/$functionSlug/details': typeof ProjectRefFunctionsFunctionSlugDetailsRoute
   '/project/$ref/functions/$functionSlug/invocations': typeof ProjectRefFunctionsFunctionSlugInvocationsRoute
   '/project/$ref/functions/$functionSlug/logs': typeof ProjectRefFunctionsFunctionSlugLogsRoute
-  '/project/$ref/logs/explorer/recent': typeof ProjectRefLogsExplorerRecentRoute
-  '/project/$ref/logs/explorer/saved': typeof ProjectRefLogsExplorerSavedRoute
   '/project/$ref/logs/explorer/templates': typeof ProjectRefLogsExplorerTemplatesRoute
   '/project/$ref/settings/api-keys/legacy': typeof ProjectRefSettingsApiKeysLegacyRoute
   '/project/$ref/settings/billing/usage': typeof ProjectRefSettingsBillingUsageRoute
@@ -3210,14 +3053,13 @@ export interface FileRoutesById {
   '/api/platform/projects/$ref/api-keys/temporary': typeof ApiPlatformProjectsRefApiKeysTemporaryRoute
   '/api/platform/projects/$ref/api/graphql': typeof ApiPlatformProjectsRefApiGraphqlRoute
   '/api/platform/projects/$ref/api/rest': typeof ApiPlatformProjectsRefApiRestRoute
-  '/api/platform/projects/$ref/billing/addons': typeof ApiPlatformProjectsRefBillingAddonsRoute
+  '/api/platform/projects/$ref/backups/restore': typeof ApiPlatformProjectsRefBackupsRestoreRoute
   '/api/platform/projects/$ref/config/pgbouncer': typeof ApiPlatformProjectsRefConfigPgbouncerRoute
   '/api/platform/projects/$ref/config/postgrest': typeof ApiPlatformProjectsRefConfigPostgrestRoute
   '/api/platform/projects/$ref/config/realtime': typeof ApiPlatformProjectsRefConfigRealtimeRoute
   '/api/platform/projects/$ref/config/storage': typeof ApiPlatformProjectsRefConfigStorageRoute
   '/api/platform/projects/$ref/config/supavisor': typeof ApiPlatformProjectsRefConfigSupavisorRoute
   '/api/platform/projects/$ref/content/count': typeof ApiPlatformProjectsRefContentCountRoute
-  '/api/platform/props/project/$ref/api': typeof ApiPlatformPropsProjectRefApiRoute
   '/api/platform/storage/$ref/credentials/$id': typeof ApiPlatformStorageRefCredentialsIdRoute
   '/api/v1/projects/$ref/api-keys/$id': typeof ApiV1ProjectsRefApiKeysIdRoute
   '/api/v1/projects/$ref/database/migrations': typeof ApiV1ProjectsRefDatabaseMigrationsRoute
@@ -3228,9 +3070,8 @@ export interface FileRoutesById {
   '/project/$ref/storage/vectors/buckets/$bucketId': typeof ProjectRefStorageVectorsBucketsBucketIdRoute
   '/api/platform/auth/$ref/users/': typeof ApiPlatformAuthRefUsersIndexRoute
   '/api/platform/pg-meta/$ref/query/': typeof ApiPlatformPgMetaRefQueryIndexRoute
-  '/api/platform/projects/$ref/config/': typeof ApiPlatformProjectsRefConfigIndexRoute
+  '/api/platform/projects/$ref/backups/': typeof ApiPlatformProjectsRefBackupsIndexRoute
   '/api/platform/projects/$ref/content/': typeof ApiPlatformProjectsRefContentIndexRoute
-  '/api/platform/props/project/$ref/': typeof ApiPlatformPropsProjectRefIndexRoute
   '/api/platform/storage/$ref/buckets/': typeof ApiPlatformStorageRefBucketsIndexRoute
   '/api/platform/storage/$ref/credentials/': typeof ApiPlatformStorageRefCredentialsIndexRoute
   '/api/platform/storage/$ref/vector-buckets/': typeof ApiPlatformStorageRefVectorBucketsIndexRoute
@@ -3252,7 +3093,6 @@ export interface FileRoutesById {
   '/api/platform/storage/$ref/vector-buckets/$id/': typeof ApiPlatformStorageRefVectorBucketsIdIndexRoute
   '/api/v1/projects/$ref/functions/$slug/': typeof ApiV1ProjectsRefFunctionsSlugIndexRoute
   '/project/$ref/integrations/$id/$pageId/$childId/': typeof ProjectRefIntegrationsIdPageIdChildIdIndexRoute
-  '/api/platform/storage/$ref/buckets/$id/objects/download': typeof ApiPlatformStorageRefBucketsIdObjectsDownloadRoute
   '/api/platform/storage/$ref/buckets/$id/objects/list': typeof ApiPlatformStorageRefBucketsIdObjectsListRoute
   '/api/platform/storage/$ref/buckets/$id/objects/list-v2': typeof ApiPlatformStorageRefBucketsIdObjectsListV2Route
   '/api/platform/storage/$ref/buckets/$id/objects/move': typeof ApiPlatformStorageRefBucketsIdObjectsMoveRoute
@@ -3271,8 +3111,10 @@ export interface FileRouteTypes {
     | '/'
     | '/authorize'
     | '/aws-marketplace-onboarding'
+    | '/builderday'
     | '/claim-project'
     | '/join'
+    | '/launch-week'
     | '/logout'
     | '/maintenance'
     | '/new-project'
@@ -3299,7 +3141,6 @@ export interface FileRouteTypes {
     | '/api/get-ip-address'
     | '/api/get-s3-keys'
     | '/api/get-utc-time'
-    | '/api/parse-query'
     | '/api/scoped-access-token-permissions'
     | '/api/status-page'
     | '/integrations/vercel'
@@ -3333,6 +3174,7 @@ export interface FileRouteTypes {
     | '/project/$ref/explorer'
     | '/project/$ref/functions'
     | '/project/$ref/integrations'
+    | '/project/$ref/issues'
     | '/project/$ref/logs'
     | '/project/$ref/merge'
     | '/project/$ref/observability'
@@ -3343,7 +3185,6 @@ export interface FileRouteTypes {
     | '/project/_/$'
     | '/new/'
     | '/org/'
-    | '/api/connect/'
     | '/api/mcp/'
     | '/project/$ref/'
     | '/account/tokens/scoped'
@@ -3361,13 +3202,10 @@ export interface FileRouteTypes {
     | '/api/ai/code/complete'
     | '/api/ai/feedback/classify'
     | '/api/ai/feedback/rate'
-    | '/api/ai/onboarding/design'
     | '/api/ai/sql/check-api-key'
     | '/api/ai/sql/cron-v2'
     | '/api/ai/sql/filter-v1'
     | '/api/ai/sql/generate-v4'
-    | '/api/ai/sql/parse-client-code'
-    | '/api/ai/sql/policy'
     | '/api/ai/sql/title-v2'
     | '/api/platform/integrations/$slug'
     | '/api/platform/telemetry/event'
@@ -3411,6 +3249,7 @@ export interface FileRouteTypes {
     | '/project/$ref/functions/$functionSlug'
     | '/project/$ref/functions/new'
     | '/project/$ref/functions/secrets'
+    | '/project/$ref/issues/$id'
     | '/project/$ref/logs/auth-logs'
     | '/project/$ref/logs/cron-logs'
     | '/project/$ref/logs/dedicated-pooler-logs'
@@ -3433,10 +3272,10 @@ export interface FileRouteTypes {
     | '/project/$ref/observability/database'
     | '/project/$ref/observability/edge-functions'
     | '/project/$ref/observability/postgrest'
-    | '/project/$ref/observability/query-insights'
     | '/project/$ref/observability/query-performance'
     | '/project/$ref/observability/realtime'
     | '/project/$ref/observability/storage'
+    | '/project/$ref/observability/warehouse'
     | '/project/$ref/realtime/inspector'
     | '/project/$ref/realtime/policies'
     | '/project/$ref/realtime/settings'
@@ -3465,6 +3304,7 @@ export interface FileRouteTypes {
     | '/project/$ref/explorer/'
     | '/project/$ref/functions/'
     | '/project/$ref/integrations/'
+    | '/project/$ref/issues/'
     | '/project/$ref/logs/'
     | '/project/$ref/observability/'
     | '/project/$ref/sql/'
@@ -3479,23 +3319,12 @@ export interface FileRouteTypes {
     | '/api/platform/integrations/github/connections'
     | '/api/platform/integrations/github/repositories'
     | '/api/platform/organizations/$slug/projects'
-    | '/api/platform/pg-meta/$ref/column-privileges'
-    | '/api/platform/pg-meta/$ref/extensions'
-    | '/api/platform/pg-meta/$ref/foreign-tables'
-    | '/api/platform/pg-meta/$ref/materialized-views'
-    | '/api/platform/pg-meta/$ref/policies'
-    | '/api/platform/pg-meta/$ref/publications'
-    | '/api/platform/pg-meta/$ref/tables'
-    | '/api/platform/pg-meta/$ref/triggers'
-    | '/api/platform/pg-meta/$ref/types'
-    | '/api/platform/pg-meta/$ref/views'
     | '/api/platform/projects/$ref/databases'
     | '/api/platform/projects/$ref/infra-monitoring'
     | '/api/platform/projects/$ref/retry'
     | '/api/platform/projects/$ref/run-lints'
     | '/api/platform/projects/$ref/settings'
     | '/api/platform/projects/$ref/status'
-    | '/api/platform/props/org/$slug'
     | '/api/v1/projects/$ref/api-keys'
     | '/integrations/vercel/$slug/deploy-button/new-project'
     | '/integrations/vercel/$slug/marketplace/choose-project'
@@ -3518,8 +3347,6 @@ export interface FileRouteTypes {
     | '/project/$ref/functions/$functionSlug/details'
     | '/project/$ref/functions/$functionSlug/invocations'
     | '/project/$ref/functions/$functionSlug/logs'
-    | '/project/$ref/logs/explorer/recent'
-    | '/project/$ref/logs/explorer/saved'
     | '/project/$ref/logs/explorer/templates'
     | '/project/$ref/settings/api-keys/legacy'
     | '/project/$ref/settings/billing/usage'
@@ -3552,14 +3379,13 @@ export interface FileRouteTypes {
     | '/api/platform/projects/$ref/api-keys/temporary'
     | '/api/platform/projects/$ref/api/graphql'
     | '/api/platform/projects/$ref/api/rest'
-    | '/api/platform/projects/$ref/billing/addons'
+    | '/api/platform/projects/$ref/backups/restore'
     | '/api/platform/projects/$ref/config/pgbouncer'
     | '/api/platform/projects/$ref/config/postgrest'
     | '/api/platform/projects/$ref/config/realtime'
     | '/api/platform/projects/$ref/config/storage'
     | '/api/platform/projects/$ref/config/supavisor'
     | '/api/platform/projects/$ref/content/count'
-    | '/api/platform/props/project/$ref/api'
     | '/api/platform/storage/$ref/credentials/$id'
     | '/api/v1/projects/$ref/api-keys/$id'
     | '/api/v1/projects/$ref/database/migrations'
@@ -3570,9 +3396,8 @@ export interface FileRouteTypes {
     | '/project/$ref/storage/vectors/buckets/$bucketId'
     | '/api/platform/auth/$ref/users/'
     | '/api/platform/pg-meta/$ref/query/'
-    | '/api/platform/projects/$ref/config/'
+    | '/api/platform/projects/$ref/backups/'
     | '/api/platform/projects/$ref/content/'
-    | '/api/platform/props/project/$ref/'
     | '/api/platform/storage/$ref/buckets/'
     | '/api/platform/storage/$ref/credentials/'
     | '/api/platform/storage/$ref/vector-buckets/'
@@ -3594,7 +3419,6 @@ export interface FileRouteTypes {
     | '/api/platform/storage/$ref/vector-buckets/$id/'
     | '/api/v1/projects/$ref/functions/$slug/'
     | '/project/$ref/integrations/$id/$pageId/$childId/'
-    | '/api/platform/storage/$ref/buckets/$id/objects/download'
     | '/api/platform/storage/$ref/buckets/$id/objects/list'
     | '/api/platform/storage/$ref/buckets/$id/objects/list-v2'
     | '/api/platform/storage/$ref/buckets/$id/objects/move'
@@ -3611,8 +3435,10 @@ export interface FileRouteTypes {
     | '/'
     | '/authorize'
     | '/aws-marketplace-onboarding'
+    | '/builderday'
     | '/claim-project'
     | '/join'
+    | '/launch-week'
     | '/logout'
     | '/maintenance'
     | '/new-project'
@@ -3638,7 +3464,6 @@ export interface FileRouteTypes {
     | '/api/get-ip-address'
     | '/api/get-s3-keys'
     | '/api/get-utc-time'
-    | '/api/parse-query'
     | '/api/scoped-access-token-permissions'
     | '/api/status-page'
     | '/integrations/vercel'
@@ -3672,7 +3497,6 @@ export interface FileRouteTypes {
     | '/project/_/$'
     | '/new'
     | '/org'
-    | '/api/connect'
     | '/api/mcp'
     | '/project/$ref'
     | '/account/tokens/scoped'
@@ -3690,13 +3514,10 @@ export interface FileRouteTypes {
     | '/api/ai/code/complete'
     | '/api/ai/feedback/classify'
     | '/api/ai/feedback/rate'
-    | '/api/ai/onboarding/design'
     | '/api/ai/sql/check-api-key'
     | '/api/ai/sql/cron-v2'
     | '/api/ai/sql/filter-v1'
     | '/api/ai/sql/generate-v4'
-    | '/api/ai/sql/parse-client-code'
-    | '/api/ai/sql/policy'
     | '/api/ai/sql/title-v2'
     | '/api/platform/integrations/$slug'
     | '/api/platform/telemetry/event'
@@ -3737,6 +3558,7 @@ export interface FileRouteTypes {
     | '/project/$ref/editor/new'
     | '/project/$ref/functions/new'
     | '/project/$ref/functions/secrets'
+    | '/project/$ref/issues/$id'
     | '/project/$ref/logs/auth-logs'
     | '/project/$ref/logs/cron-logs'
     | '/project/$ref/logs/dedicated-pooler-logs'
@@ -3759,10 +3581,10 @@ export interface FileRouteTypes {
     | '/project/$ref/observability/database'
     | '/project/$ref/observability/edge-functions'
     | '/project/$ref/observability/postgrest'
-    | '/project/$ref/observability/query-insights'
     | '/project/$ref/observability/query-performance'
     | '/project/$ref/observability/realtime'
     | '/project/$ref/observability/storage'
+    | '/project/$ref/observability/warehouse'
     | '/project/$ref/realtime/inspector'
     | '/project/$ref/realtime/policies'
     | '/project/$ref/realtime/settings'
@@ -3790,6 +3612,7 @@ export interface FileRouteTypes {
     | '/project/$ref/explorer'
     | '/project/$ref/functions'
     | '/project/$ref/integrations'
+    | '/project/$ref/issues'
     | '/project/$ref/logs'
     | '/project/$ref/observability'
     | '/project/$ref/sql'
@@ -3804,23 +3627,12 @@ export interface FileRouteTypes {
     | '/api/platform/integrations/github/connections'
     | '/api/platform/integrations/github/repositories'
     | '/api/platform/organizations/$slug/projects'
-    | '/api/platform/pg-meta/$ref/column-privileges'
-    | '/api/platform/pg-meta/$ref/extensions'
-    | '/api/platform/pg-meta/$ref/foreign-tables'
-    | '/api/platform/pg-meta/$ref/materialized-views'
-    | '/api/platform/pg-meta/$ref/policies'
-    | '/api/platform/pg-meta/$ref/publications'
-    | '/api/platform/pg-meta/$ref/tables'
-    | '/api/platform/pg-meta/$ref/triggers'
-    | '/api/platform/pg-meta/$ref/types'
-    | '/api/platform/pg-meta/$ref/views'
     | '/api/platform/projects/$ref/databases'
     | '/api/platform/projects/$ref/infra-monitoring'
     | '/api/platform/projects/$ref/retry'
     | '/api/platform/projects/$ref/run-lints'
     | '/api/platform/projects/$ref/settings'
     | '/api/platform/projects/$ref/status'
-    | '/api/platform/props/org/$slug'
     | '/api/v1/projects/$ref/api-keys'
     | '/integrations/vercel/$slug/deploy-button/new-project'
     | '/integrations/vercel/$slug/marketplace/choose-project'
@@ -3843,8 +3655,6 @@ export interface FileRouteTypes {
     | '/project/$ref/functions/$functionSlug/details'
     | '/project/$ref/functions/$functionSlug/invocations'
     | '/project/$ref/functions/$functionSlug/logs'
-    | '/project/$ref/logs/explorer/recent'
-    | '/project/$ref/logs/explorer/saved'
     | '/project/$ref/logs/explorer/templates'
     | '/project/$ref/settings/api-keys/legacy'
     | '/project/$ref/settings/billing/usage'
@@ -3877,14 +3687,13 @@ export interface FileRouteTypes {
     | '/api/platform/projects/$ref/api-keys/temporary'
     | '/api/platform/projects/$ref/api/graphql'
     | '/api/platform/projects/$ref/api/rest'
-    | '/api/platform/projects/$ref/billing/addons'
+    | '/api/platform/projects/$ref/backups/restore'
     | '/api/platform/projects/$ref/config/pgbouncer'
     | '/api/platform/projects/$ref/config/postgrest'
     | '/api/platform/projects/$ref/config/realtime'
     | '/api/platform/projects/$ref/config/storage'
     | '/api/platform/projects/$ref/config/supavisor'
     | '/api/platform/projects/$ref/content/count'
-    | '/api/platform/props/project/$ref/api'
     | '/api/platform/storage/$ref/credentials/$id'
     | '/api/v1/projects/$ref/api-keys/$id'
     | '/api/v1/projects/$ref/database/migrations'
@@ -3895,9 +3704,8 @@ export interface FileRouteTypes {
     | '/project/$ref/storage/vectors/buckets/$bucketId'
     | '/api/platform/auth/$ref/users'
     | '/api/platform/pg-meta/$ref/query'
-    | '/api/platform/projects/$ref/config'
+    | '/api/platform/projects/$ref/backups'
     | '/api/platform/projects/$ref/content'
-    | '/api/platform/props/project/$ref'
     | '/api/platform/storage/$ref/buckets'
     | '/api/platform/storage/$ref/credentials'
     | '/api/platform/storage/$ref/vector-buckets'
@@ -3919,7 +3727,6 @@ export interface FileRouteTypes {
     | '/api/platform/storage/$ref/vector-buckets/$id'
     | '/api/v1/projects/$ref/functions/$slug'
     | '/project/$ref/integrations/$id/$pageId/$childId'
-    | '/api/platform/storage/$ref/buckets/$id/objects/download'
     | '/api/platform/storage/$ref/buckets/$id/objects/list'
     | '/api/platform/storage/$ref/buckets/$id/objects/list-v2'
     | '/api/platform/storage/$ref/buckets/$id/objects/move'
@@ -3938,8 +3745,10 @@ export interface FileRouteTypes {
     | '/_auth'
     | '/authorize'
     | '/aws-marketplace-onboarding'
+    | '/builderday'
     | '/claim-project'
     | '/join'
+    | '/launch-week'
     | '/logout'
     | '/maintenance'
     | '/new-project'
@@ -3966,7 +3775,6 @@ export interface FileRouteTypes {
     | '/api/get-ip-address'
     | '/api/get-s3-keys'
     | '/api/get-utc-time'
-    | '/api/parse-query'
     | '/api/scoped-access-token-permissions'
     | '/api/status-page'
     | '/integrations/vercel'
@@ -4000,6 +3808,7 @@ export interface FileRouteTypes {
     | '/project/$ref/explorer'
     | '/project/$ref/functions'
     | '/project/$ref/integrations'
+    | '/project/$ref/issues'
     | '/project/$ref/logs'
     | '/project/$ref/merge'
     | '/project/$ref/observability'
@@ -4010,7 +3819,6 @@ export interface FileRouteTypes {
     | '/project/_/$'
     | '/_app/new/'
     | '/_app/org/'
-    | '/api/connect/'
     | '/api/mcp/'
     | '/project/$ref/'
     | '/_app/account/tokens/scoped'
@@ -4028,13 +3836,10 @@ export interface FileRouteTypes {
     | '/api/ai/code/complete'
     | '/api/ai/feedback/classify'
     | '/api/ai/feedback/rate'
-    | '/api/ai/onboarding/design'
     | '/api/ai/sql/check-api-key'
     | '/api/ai/sql/cron-v2'
     | '/api/ai/sql/filter-v1'
     | '/api/ai/sql/generate-v4'
-    | '/api/ai/sql/parse-client-code'
-    | '/api/ai/sql/policy'
     | '/api/ai/sql/title-v2'
     | '/api/platform/integrations/$slug'
     | '/api/platform/telemetry/event'
@@ -4078,6 +3883,7 @@ export interface FileRouteTypes {
     | '/project/$ref/functions/$functionSlug'
     | '/project/$ref/functions/new'
     | '/project/$ref/functions/secrets'
+    | '/project/$ref/issues/$id'
     | '/project/$ref/logs/auth-logs'
     | '/project/$ref/logs/cron-logs'
     | '/project/$ref/logs/dedicated-pooler-logs'
@@ -4100,10 +3906,10 @@ export interface FileRouteTypes {
     | '/project/$ref/observability/database'
     | '/project/$ref/observability/edge-functions'
     | '/project/$ref/observability/postgrest'
-    | '/project/$ref/observability/query-insights'
     | '/project/$ref/observability/query-performance'
     | '/project/$ref/observability/realtime'
     | '/project/$ref/observability/storage'
+    | '/project/$ref/observability/warehouse'
     | '/project/$ref/realtime/inspector'
     | '/project/$ref/realtime/policies'
     | '/project/$ref/realtime/settings'
@@ -4132,6 +3938,7 @@ export interface FileRouteTypes {
     | '/project/$ref/explorer/'
     | '/project/$ref/functions/'
     | '/project/$ref/integrations/'
+    | '/project/$ref/issues/'
     | '/project/$ref/logs/'
     | '/project/$ref/observability/'
     | '/project/$ref/sql/'
@@ -4146,23 +3953,12 @@ export interface FileRouteTypes {
     | '/api/platform/integrations/github/connections'
     | '/api/platform/integrations/github/repositories'
     | '/api/platform/organizations/$slug/projects'
-    | '/api/platform/pg-meta/$ref/column-privileges'
-    | '/api/platform/pg-meta/$ref/extensions'
-    | '/api/platform/pg-meta/$ref/foreign-tables'
-    | '/api/platform/pg-meta/$ref/materialized-views'
-    | '/api/platform/pg-meta/$ref/policies'
-    | '/api/platform/pg-meta/$ref/publications'
-    | '/api/platform/pg-meta/$ref/tables'
-    | '/api/platform/pg-meta/$ref/triggers'
-    | '/api/platform/pg-meta/$ref/types'
-    | '/api/platform/pg-meta/$ref/views'
     | '/api/platform/projects/$ref/databases'
     | '/api/platform/projects/$ref/infra-monitoring'
     | '/api/platform/projects/$ref/retry'
     | '/api/platform/projects/$ref/run-lints'
     | '/api/platform/projects/$ref/settings'
     | '/api/platform/projects/$ref/status'
-    | '/api/platform/props/org/$slug'
     | '/api/v1/projects/$ref/api-keys'
     | '/integrations/vercel/$slug/deploy-button/new-project'
     | '/integrations/vercel/$slug/marketplace/choose-project'
@@ -4185,8 +3981,6 @@ export interface FileRouteTypes {
     | '/project/$ref/functions/$functionSlug/details'
     | '/project/$ref/functions/$functionSlug/invocations'
     | '/project/$ref/functions/$functionSlug/logs'
-    | '/project/$ref/logs/explorer/recent'
-    | '/project/$ref/logs/explorer/saved'
     | '/project/$ref/logs/explorer/templates'
     | '/project/$ref/settings/api-keys/legacy'
     | '/project/$ref/settings/billing/usage'
@@ -4219,14 +4013,13 @@ export interface FileRouteTypes {
     | '/api/platform/projects/$ref/api-keys/temporary'
     | '/api/platform/projects/$ref/api/graphql'
     | '/api/platform/projects/$ref/api/rest'
-    | '/api/platform/projects/$ref/billing/addons'
+    | '/api/platform/projects/$ref/backups/restore'
     | '/api/platform/projects/$ref/config/pgbouncer'
     | '/api/platform/projects/$ref/config/postgrest'
     | '/api/platform/projects/$ref/config/realtime'
     | '/api/platform/projects/$ref/config/storage'
     | '/api/platform/projects/$ref/config/supavisor'
     | '/api/platform/projects/$ref/content/count'
-    | '/api/platform/props/project/$ref/api'
     | '/api/platform/storage/$ref/credentials/$id'
     | '/api/v1/projects/$ref/api-keys/$id'
     | '/api/v1/projects/$ref/database/migrations'
@@ -4237,9 +4030,8 @@ export interface FileRouteTypes {
     | '/project/$ref/storage/vectors/buckets/$bucketId'
     | '/api/platform/auth/$ref/users/'
     | '/api/platform/pg-meta/$ref/query/'
-    | '/api/platform/projects/$ref/config/'
+    | '/api/platform/projects/$ref/backups/'
     | '/api/platform/projects/$ref/content/'
-    | '/api/platform/props/project/$ref/'
     | '/api/platform/storage/$ref/buckets/'
     | '/api/platform/storage/$ref/credentials/'
     | '/api/platform/storage/$ref/vector-buckets/'
@@ -4261,7 +4053,6 @@ export interface FileRouteTypes {
     | '/api/platform/storage/$ref/vector-buckets/$id/'
     | '/api/v1/projects/$ref/functions/$slug/'
     | '/project/$ref/integrations/$id/$pageId/$childId/'
-    | '/api/platform/storage/$ref/buckets/$id/objects/download'
     | '/api/platform/storage/$ref/buckets/$id/objects/list'
     | '/api/platform/storage/$ref/buckets/$id/objects/list-v2'
     | '/api/platform/storage/$ref/buckets/$id/objects/move'
@@ -4281,8 +4072,10 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRouteWithChildren
   AuthorizeRoute: typeof AuthorizeRoute
   AwsMarketplaceOnboardingRoute: typeof AwsMarketplaceOnboardingRoute
+  BuilderdayRoute: typeof BuilderdayRoute
   ClaimProjectRoute: typeof ClaimProjectRoute
   JoinRoute: typeof JoinRoute
+  LaunchWeekRoute: typeof LaunchWeekRoute
   LogoutRoute: typeof LogoutRoute
   MaintenanceRoute: typeof MaintenanceRoute
   NewProjectRoute: typeof NewProjectRoute
@@ -4297,7 +4090,6 @@ export interface RootRouteChildren {
   ApiGetIpAddressRoute: typeof ApiGetIpAddressRoute
   ApiGetS3KeysRoute: typeof ApiGetS3KeysRoute
   ApiGetUtcTimeRoute: typeof ApiGetUtcTimeRoute
-  ApiParseQueryRoute: typeof ApiParseQueryRoute
   ApiScopedAccessTokenPermissionsRoute: typeof ApiScopedAccessTokenPermissionsRoute
   ApiStatusPageRoute: typeof ApiStatusPageRoute
   IntegrationsVercelRoute: typeof IntegrationsVercelRouteWithChildren
@@ -4313,18 +4105,14 @@ export interface RootRouteChildren {
   ApiIntegrationsStripeSyncRoute: typeof ApiIntegrationsStripeSyncRoute
   ApiPlatformDeploymentModeRoute: typeof ApiPlatformDeploymentModeRoute
   IntegrationsGithubAuthorizeRoute: typeof IntegrationsGithubAuthorizeRoute
-  ApiConnectIndexRoute: typeof ApiConnectIndexRoute
   ApiMcpIndexRoute: typeof ApiMcpIndexRoute
   ApiAiCodeCompleteRoute: typeof ApiAiCodeCompleteRoute
   ApiAiFeedbackClassifyRoute: typeof ApiAiFeedbackClassifyRoute
   ApiAiFeedbackRateRoute: typeof ApiAiFeedbackRateRoute
-  ApiAiOnboardingDesignRoute: typeof ApiAiOnboardingDesignRoute
   ApiAiSqlCheckApiKeyRoute: typeof ApiAiSqlCheckApiKeyRoute
   ApiAiSqlCronV2Route: typeof ApiAiSqlCronV2Route
   ApiAiSqlFilterV1Route: typeof ApiAiSqlFilterV1Route
   ApiAiSqlGenerateV4Route: typeof ApiAiSqlGenerateV4Route
-  ApiAiSqlParseClientCodeRoute: typeof ApiAiSqlParseClientCodeRoute
-  ApiAiSqlPolicyRoute: typeof ApiAiSqlPolicyRoute
   ApiAiSqlTitleV2Route: typeof ApiAiSqlTitleV2Route
   ApiPlatformIntegrationsSlugRoute: typeof ApiPlatformIntegrationsSlugRoute
   ApiPlatformTelemetryEventRoute: typeof ApiPlatformTelemetryEventRoute
@@ -4340,23 +4128,12 @@ export interface RootRouteChildren {
   ApiPlatformIntegrationsGithubConnectionsRoute: typeof ApiPlatformIntegrationsGithubConnectionsRoute
   ApiPlatformIntegrationsGithubRepositoriesRoute: typeof ApiPlatformIntegrationsGithubRepositoriesRoute
   ApiPlatformOrganizationsSlugProjectsRoute: typeof ApiPlatformOrganizationsSlugProjectsRoute
-  ApiPlatformPgMetaRefColumnPrivilegesRoute: typeof ApiPlatformPgMetaRefColumnPrivilegesRoute
-  ApiPlatformPgMetaRefExtensionsRoute: typeof ApiPlatformPgMetaRefExtensionsRoute
-  ApiPlatformPgMetaRefForeignTablesRoute: typeof ApiPlatformPgMetaRefForeignTablesRoute
-  ApiPlatformPgMetaRefMaterializedViewsRoute: typeof ApiPlatformPgMetaRefMaterializedViewsRoute
-  ApiPlatformPgMetaRefPoliciesRoute: typeof ApiPlatformPgMetaRefPoliciesRoute
-  ApiPlatformPgMetaRefPublicationsRoute: typeof ApiPlatformPgMetaRefPublicationsRoute
-  ApiPlatformPgMetaRefTablesRoute: typeof ApiPlatformPgMetaRefTablesRoute
-  ApiPlatformPgMetaRefTriggersRoute: typeof ApiPlatformPgMetaRefTriggersRoute
-  ApiPlatformPgMetaRefTypesRoute: typeof ApiPlatformPgMetaRefTypesRoute
-  ApiPlatformPgMetaRefViewsRoute: typeof ApiPlatformPgMetaRefViewsRoute
   ApiPlatformProjectsRefDatabasesRoute: typeof ApiPlatformProjectsRefDatabasesRoute
   ApiPlatformProjectsRefInfraMonitoringRoute: typeof ApiPlatformProjectsRefInfraMonitoringRoute
   ApiPlatformProjectsRefRetryRoute: typeof ApiPlatformProjectsRefRetryRoute
   ApiPlatformProjectsRefRunLintsRoute: typeof ApiPlatformProjectsRefRunLintsRoute
   ApiPlatformProjectsRefSettingsRoute: typeof ApiPlatformProjectsRefSettingsRoute
   ApiPlatformProjectsRefStatusRoute: typeof ApiPlatformProjectsRefStatusRoute
-  ApiPlatformPropsOrgSlugRoute: typeof ApiPlatformPropsOrgSlugRoute
   ApiV1ProjectsRefApiKeysRoute: typeof ApiV1ProjectsRefApiKeysRouteWithChildren
   ApiPlatformProjectsRefIndexRoute: typeof ApiPlatformProjectsRefIndexRoute
   ApiPlatformAuthRefValidateSpamRoute: typeof ApiPlatformAuthRefValidateSpamRoute
@@ -4365,22 +4142,20 @@ export interface RootRouteChildren {
   ApiPlatformProjectsRefApiKeysTemporaryRoute: typeof ApiPlatformProjectsRefApiKeysTemporaryRoute
   ApiPlatformProjectsRefApiGraphqlRoute: typeof ApiPlatformProjectsRefApiGraphqlRoute
   ApiPlatformProjectsRefApiRestRoute: typeof ApiPlatformProjectsRefApiRestRoute
-  ApiPlatformProjectsRefBillingAddonsRoute: typeof ApiPlatformProjectsRefBillingAddonsRoute
+  ApiPlatformProjectsRefBackupsRestoreRoute: typeof ApiPlatformProjectsRefBackupsRestoreRoute
   ApiPlatformProjectsRefConfigPgbouncerRoute: typeof ApiPlatformProjectsRefConfigPgbouncerRoute
   ApiPlatformProjectsRefConfigPostgrestRoute: typeof ApiPlatformProjectsRefConfigPostgrestRoute
   ApiPlatformProjectsRefConfigRealtimeRoute: typeof ApiPlatformProjectsRefConfigRealtimeRoute
   ApiPlatformProjectsRefConfigStorageRoute: typeof ApiPlatformProjectsRefConfigStorageRoute
   ApiPlatformProjectsRefConfigSupavisorRoute: typeof ApiPlatformProjectsRefConfigSupavisorRoute
   ApiPlatformProjectsRefContentCountRoute: typeof ApiPlatformProjectsRefContentCountRoute
-  ApiPlatformPropsProjectRefApiRoute: typeof ApiPlatformPropsProjectRefApiRoute
   ApiPlatformStorageRefCredentialsIdRoute: typeof ApiPlatformStorageRefCredentialsIdRoute
   ApiV1ProjectsRefDatabaseMigrationsRoute: typeof ApiV1ProjectsRefDatabaseMigrationsRoute
   ApiV1ProjectsRefTypesTypescriptRoute: typeof ApiV1ProjectsRefTypesTypescriptRoute
   ApiPlatformAuthRefUsersIndexRoute: typeof ApiPlatformAuthRefUsersIndexRoute
   ApiPlatformPgMetaRefQueryIndexRoute: typeof ApiPlatformPgMetaRefQueryIndexRoute
-  ApiPlatformProjectsRefConfigIndexRoute: typeof ApiPlatformProjectsRefConfigIndexRoute
+  ApiPlatformProjectsRefBackupsIndexRoute: typeof ApiPlatformProjectsRefBackupsIndexRoute
   ApiPlatformProjectsRefContentIndexRoute: typeof ApiPlatformProjectsRefContentIndexRoute
-  ApiPlatformPropsProjectRefIndexRoute: typeof ApiPlatformPropsProjectRefIndexRoute
   ApiPlatformStorageRefBucketsIndexRoute: typeof ApiPlatformStorageRefBucketsIndexRoute
   ApiPlatformStorageRefCredentialsIndexRoute: typeof ApiPlatformStorageRefCredentialsIndexRoute
   ApiPlatformStorageRefVectorBucketsIndexRoute: typeof ApiPlatformStorageRefVectorBucketsIndexRoute
@@ -4399,7 +4174,6 @@ export interface RootRouteChildren {
   ApiPlatformStorageRefBucketsIdIndexRoute: typeof ApiPlatformStorageRefBucketsIdIndexRoute
   ApiPlatformStorageRefVectorBucketsIdIndexRoute: typeof ApiPlatformStorageRefVectorBucketsIdIndexRoute
   ApiV1ProjectsRefFunctionsSlugIndexRoute: typeof ApiV1ProjectsRefFunctionsSlugIndexRoute
-  ApiPlatformStorageRefBucketsIdObjectsDownloadRoute: typeof ApiPlatformStorageRefBucketsIdObjectsDownloadRoute
   ApiPlatformStorageRefBucketsIdObjectsListRoute: typeof ApiPlatformStorageRefBucketsIdObjectsListRoute
   ApiPlatformStorageRefBucketsIdObjectsListV2Route: typeof ApiPlatformStorageRefBucketsIdObjectsListV2Route
   ApiPlatformStorageRefBucketsIdObjectsMoveRoute: typeof ApiPlatformStorageRefBucketsIdObjectsMoveRoute
@@ -4450,6 +4224,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AwsMarketplaceOnboardingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/builderday': {
+      id: '/builderday'
+      path: '/builderday'
+      fullPath: '/builderday'
+      preLoaderRoute: typeof BuilderdayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/claim-project': {
       id: '/claim-project'
       path: '/claim-project'
@@ -4462,6 +4243,13 @@ declare module '@tanstack/react-router' {
       path: '/join'
       fullPath: '/join'
       preLoaderRoute: typeof JoinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/launch-week': {
+      id: '/launch-week'
+      path: '/launch-week'
+      fullPath: '/launch-week'
+      preLoaderRoute: typeof LaunchWeekRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/logout': {
@@ -4646,13 +4434,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiGetUtcTimeRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/parse-query': {
-      id: '/api/parse-query'
-      path: '/api/parse-query'
-      fullPath: '/api/parse-query'
-      preLoaderRoute: typeof ApiParseQueryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/scoped-access-token-permissions': {
       id: '/api/scoped-access-token-permissions'
       path: '/api/scoped-access-token-permissions'
@@ -4786,13 +4567,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAiDocsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/connect/': {
-      id: '/api/connect/'
-      path: '/api/connect'
-      fullPath: '/api/connect/'
-      preLoaderRoute: typeof ApiConnectIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/content/graphql': {
       id: '/api/content/graphql'
       path: '/api/content/graphql'
@@ -4917,6 +4691,13 @@ declare module '@tanstack/react-router' {
       path: '/integrations'
       fullPath: '/project/$ref/integrations'
       preLoaderRoute: typeof ProjectRefIntegrationsRouteImport
+      parentRoute: typeof ProjectRefRoute
+    }
+    '/project/$ref/issues': {
+      id: '/project/$ref/issues'
+      path: '/issues'
+      fullPath: '/project/$ref/issues'
+      preLoaderRoute: typeof ProjectRefIssuesRouteImport
       parentRoute: typeof ProjectRefRoute
     }
     '/project/$ref/logs': {
@@ -5094,13 +4875,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAiFeedbackRateRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/ai/onboarding/design': {
-      id: '/api/ai/onboarding/design'
-      path: '/api/ai/onboarding/design'
-      fullPath: '/api/ai/onboarding/design'
-      preLoaderRoute: typeof ApiAiOnboardingDesignRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/ai/sql/check-api-key': {
       id: '/api/ai/sql/check-api-key'
       path: '/api/ai/sql/check-api-key'
@@ -5127,20 +4901,6 @@ declare module '@tanstack/react-router' {
       path: '/api/ai/sql/generate-v4'
       fullPath: '/api/ai/sql/generate-v4'
       preLoaderRoute: typeof ApiAiSqlGenerateV4RouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/ai/sql/parse-client-code': {
-      id: '/api/ai/sql/parse-client-code'
-      path: '/api/ai/sql/parse-client-code'
-      fullPath: '/api/ai/sql/parse-client-code'
-      preLoaderRoute: typeof ApiAiSqlParseClientCodeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/ai/sql/policy': {
-      id: '/api/ai/sql/policy'
-      path: '/api/ai/sql/policy'
-      fullPath: '/api/ai/sql/policy'
-      preLoaderRoute: typeof ApiAiSqlPolicyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/ai/sql/title-v2': {
@@ -5514,6 +5274,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectRefIntegrationsIndexRouteImport
       parentRoute: typeof ProjectRefIntegrationsRoute
     }
+    '/project/$ref/issues/': {
+      id: '/project/$ref/issues/'
+      path: '/'
+      fullPath: '/project/$ref/issues/'
+      preLoaderRoute: typeof ProjectRefIssuesIndexRouteImport
+      parentRoute: typeof ProjectRefIssuesRoute
+    }
+    '/project/$ref/issues/$id': {
+      id: '/project/$ref/issues/$id'
+      path: '/$id'
+      fullPath: '/project/$ref/issues/$id'
+      preLoaderRoute: typeof ProjectRefIssuesIdRouteImport
+      parentRoute: typeof ProjectRefIssuesRoute
+    }
     '/project/$ref/logs/': {
       id: '/project/$ref/logs/'
       path: '/'
@@ -5682,13 +5456,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectRefObservabilityPostgrestRouteImport
       parentRoute: typeof ProjectRefObservabilityRoute
     }
-    '/project/$ref/observability/query-insights': {
-      id: '/project/$ref/observability/query-insights'
-      path: '/query-insights'
-      fullPath: '/project/$ref/observability/query-insights'
-      preLoaderRoute: typeof ProjectRefObservabilityQueryInsightsRouteImport
-      parentRoute: typeof ProjectRefObservabilityRoute
-    }
     '/project/$ref/observability/query-performance': {
       id: '/project/$ref/observability/query-performance'
       path: '/query-performance'
@@ -5708,6 +5475,13 @@ declare module '@tanstack/react-router' {
       path: '/storage'
       fullPath: '/project/$ref/observability/storage'
       preLoaderRoute: typeof ProjectRefObservabilityStorageRouteImport
+      parentRoute: typeof ProjectRefObservabilityRoute
+    }
+    '/project/$ref/observability/warehouse': {
+      id: '/project/$ref/observability/warehouse'
+      path: '/warehouse'
+      fullPath: '/project/$ref/observability/warehouse'
+      preLoaderRoute: typeof ProjectRefObservabilityWarehouseRouteImport
       parentRoute: typeof ProjectRefObservabilityRoute
     }
     '/project/$ref/realtime/inspector': {
@@ -5920,76 +5694,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPlatformOrganizationsSlugProjectsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/platform/pg-meta/$ref/column-privileges': {
-      id: '/api/platform/pg-meta/$ref/column-privileges'
-      path: '/api/platform/pg-meta/$ref/column-privileges'
-      fullPath: '/api/platform/pg-meta/$ref/column-privileges'
-      preLoaderRoute: typeof ApiPlatformPgMetaRefColumnPrivilegesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/platform/pg-meta/$ref/extensions': {
-      id: '/api/platform/pg-meta/$ref/extensions'
-      path: '/api/platform/pg-meta/$ref/extensions'
-      fullPath: '/api/platform/pg-meta/$ref/extensions'
-      preLoaderRoute: typeof ApiPlatformPgMetaRefExtensionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/platform/pg-meta/$ref/foreign-tables': {
-      id: '/api/platform/pg-meta/$ref/foreign-tables'
-      path: '/api/platform/pg-meta/$ref/foreign-tables'
-      fullPath: '/api/platform/pg-meta/$ref/foreign-tables'
-      preLoaderRoute: typeof ApiPlatformPgMetaRefForeignTablesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/platform/pg-meta/$ref/materialized-views': {
-      id: '/api/platform/pg-meta/$ref/materialized-views'
-      path: '/api/platform/pg-meta/$ref/materialized-views'
-      fullPath: '/api/platform/pg-meta/$ref/materialized-views'
-      preLoaderRoute: typeof ApiPlatformPgMetaRefMaterializedViewsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/platform/pg-meta/$ref/policies': {
-      id: '/api/platform/pg-meta/$ref/policies'
-      path: '/api/platform/pg-meta/$ref/policies'
-      fullPath: '/api/platform/pg-meta/$ref/policies'
-      preLoaderRoute: typeof ApiPlatformPgMetaRefPoliciesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/platform/pg-meta/$ref/publications': {
-      id: '/api/platform/pg-meta/$ref/publications'
-      path: '/api/platform/pg-meta/$ref/publications'
-      fullPath: '/api/platform/pg-meta/$ref/publications'
-      preLoaderRoute: typeof ApiPlatformPgMetaRefPublicationsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/platform/pg-meta/$ref/tables': {
-      id: '/api/platform/pg-meta/$ref/tables'
-      path: '/api/platform/pg-meta/$ref/tables'
-      fullPath: '/api/platform/pg-meta/$ref/tables'
-      preLoaderRoute: typeof ApiPlatformPgMetaRefTablesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/platform/pg-meta/$ref/triggers': {
-      id: '/api/platform/pg-meta/$ref/triggers'
-      path: '/api/platform/pg-meta/$ref/triggers'
-      fullPath: '/api/platform/pg-meta/$ref/triggers'
-      preLoaderRoute: typeof ApiPlatformPgMetaRefTriggersRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/platform/pg-meta/$ref/types': {
-      id: '/api/platform/pg-meta/$ref/types'
-      path: '/api/platform/pg-meta/$ref/types'
-      fullPath: '/api/platform/pg-meta/$ref/types'
-      preLoaderRoute: typeof ApiPlatformPgMetaRefTypesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/platform/pg-meta/$ref/views': {
-      id: '/api/platform/pg-meta/$ref/views'
-      path: '/api/platform/pg-meta/$ref/views'
-      fullPath: '/api/platform/pg-meta/$ref/views'
-      preLoaderRoute: typeof ApiPlatformPgMetaRefViewsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/platform/projects/$ref/': {
       id: '/api/platform/projects/$ref/'
       path: '/api/platform/projects/$ref'
@@ -6037,13 +5741,6 @@ declare module '@tanstack/react-router' {
       path: '/api/platform/projects/$ref/status'
       fullPath: '/api/platform/projects/$ref/status'
       preLoaderRoute: typeof ApiPlatformProjectsRefStatusRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/platform/props/org/$slug': {
-      id: '/api/platform/props/org/$slug'
-      path: '/api/platform/props/org/$slug'
-      fullPath: '/api/platform/props/org/$slug'
-      preLoaderRoute: typeof ApiPlatformPropsOrgSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/v1/projects/$ref/api-keys': {
@@ -6256,20 +5953,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectRefLogsExplorerIndexRouteImport
       parentRoute: typeof ProjectRefLogsRoute
     }
-    '/project/$ref/logs/explorer/recent': {
-      id: '/project/$ref/logs/explorer/recent'
-      path: '/explorer/recent'
-      fullPath: '/project/$ref/logs/explorer/recent'
-      preLoaderRoute: typeof ProjectRefLogsExplorerRecentRouteImport
-      parentRoute: typeof ProjectRefLogsRoute
-    }
-    '/project/$ref/logs/explorer/saved': {
-      id: '/project/$ref/logs/explorer/saved'
-      path: '/explorer/saved'
-      fullPath: '/project/$ref/logs/explorer/saved'
-      preLoaderRoute: typeof ProjectRefLogsExplorerSavedRouteImport
-      parentRoute: typeof ProjectRefLogsRoute
-    }
     '/project/$ref/logs/explorer/templates': {
       id: '/project/$ref/logs/explorer/templates'
       path: '/explorer/templates'
@@ -6431,18 +6114,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPlatformProjectsRefApiRestRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/platform/projects/$ref/billing/addons': {
-      id: '/api/platform/projects/$ref/billing/addons'
-      path: '/api/platform/projects/$ref/billing/addons'
-      fullPath: '/api/platform/projects/$ref/billing/addons'
-      preLoaderRoute: typeof ApiPlatformProjectsRefBillingAddonsRouteImport
+    '/api/platform/projects/$ref/backups/': {
+      id: '/api/platform/projects/$ref/backups/'
+      path: '/api/platform/projects/$ref/backups'
+      fullPath: '/api/platform/projects/$ref/backups/'
+      preLoaderRoute: typeof ApiPlatformProjectsRefBackupsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/platform/projects/$ref/config/': {
-      id: '/api/platform/projects/$ref/config/'
-      path: '/api/platform/projects/$ref/config'
-      fullPath: '/api/platform/projects/$ref/config/'
-      preLoaderRoute: typeof ApiPlatformProjectsRefConfigIndexRouteImport
+    '/api/platform/projects/$ref/backups/restore': {
+      id: '/api/platform/projects/$ref/backups/restore'
+      path: '/api/platform/projects/$ref/backups/restore'
+      fullPath: '/api/platform/projects/$ref/backups/restore'
+      preLoaderRoute: typeof ApiPlatformProjectsRefBackupsRestoreRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/platform/projects/$ref/config/pgbouncer': {
@@ -6492,20 +6175,6 @@ declare module '@tanstack/react-router' {
       path: '/api/platform/projects/$ref/content/count'
       fullPath: '/api/platform/projects/$ref/content/count'
       preLoaderRoute: typeof ApiPlatformProjectsRefContentCountRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/platform/props/project/$ref/': {
-      id: '/api/platform/props/project/$ref/'
-      path: '/api/platform/props/project/$ref'
-      fullPath: '/api/platform/props/project/$ref/'
-      preLoaderRoute: typeof ApiPlatformPropsProjectRefIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/platform/props/project/$ref/api': {
-      id: '/api/platform/props/project/$ref/api'
-      path: '/api/platform/props/project/$ref/api'
-      fullPath: '/api/platform/props/project/$ref/api'
-      preLoaderRoute: typeof ApiPlatformPropsProjectRefApiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/platform/storage/$ref/buckets/': {
@@ -6716,13 +6385,6 @@ declare module '@tanstack/react-router' {
       path: '/api/platform/storage/$ref/buckets/$id/objects'
       fullPath: '/api/platform/storage/$ref/buckets/$id/objects/'
       preLoaderRoute: typeof ApiPlatformStorageRefBucketsIdObjectsIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/platform/storage/$ref/buckets/$id/objects/download': {
-      id: '/api/platform/storage/$ref/buckets/$id/objects/download'
-      path: '/api/platform/storage/$ref/buckets/$id/objects/download'
-      fullPath: '/api/platform/storage/$ref/buckets/$id/objects/download'
-      preLoaderRoute: typeof ApiPlatformStorageRefBucketsIdObjectsDownloadRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/platform/storage/$ref/buckets/$id/objects/list': {
@@ -7237,6 +6899,19 @@ const ProjectRefIntegrationsRouteWithChildren =
     ProjectRefIntegrationsRouteChildren,
   )
 
+interface ProjectRefIssuesRouteChildren {
+  ProjectRefIssuesIdRoute: typeof ProjectRefIssuesIdRoute
+  ProjectRefIssuesIndexRoute: typeof ProjectRefIssuesIndexRoute
+}
+
+const ProjectRefIssuesRouteChildren: ProjectRefIssuesRouteChildren = {
+  ProjectRefIssuesIdRoute: ProjectRefIssuesIdRoute,
+  ProjectRefIssuesIndexRoute: ProjectRefIssuesIndexRoute,
+}
+
+const ProjectRefIssuesRouteWithChildren =
+  ProjectRefIssuesRoute._addFileChildren(ProjectRefIssuesRouteChildren)
+
 interface ProjectRefLogsRouteChildren {
   ProjectRefLogsAuthLogsRoute: typeof ProjectRefLogsAuthLogsRoute
   ProjectRefLogsCronLogsRoute: typeof ProjectRefLogsCronLogsRoute
@@ -7254,8 +6929,6 @@ interface ProjectRefLogsRouteChildren {
   ProjectRefLogsReplicationLogsRoute: typeof ProjectRefLogsReplicationLogsRoute
   ProjectRefLogsStorageLogsRoute: typeof ProjectRefLogsStorageLogsRoute
   ProjectRefLogsIndexRoute: typeof ProjectRefLogsIndexRoute
-  ProjectRefLogsExplorerRecentRoute: typeof ProjectRefLogsExplorerRecentRoute
-  ProjectRefLogsExplorerSavedRoute: typeof ProjectRefLogsExplorerSavedRoute
   ProjectRefLogsExplorerTemplatesRoute: typeof ProjectRefLogsExplorerTemplatesRoute
   ProjectRefLogsExplorerIndexRoute: typeof ProjectRefLogsExplorerIndexRoute
 }
@@ -7278,8 +6951,6 @@ const ProjectRefLogsRouteChildren: ProjectRefLogsRouteChildren = {
   ProjectRefLogsReplicationLogsRoute: ProjectRefLogsReplicationLogsRoute,
   ProjectRefLogsStorageLogsRoute: ProjectRefLogsStorageLogsRoute,
   ProjectRefLogsIndexRoute: ProjectRefLogsIndexRoute,
-  ProjectRefLogsExplorerRecentRoute: ProjectRefLogsExplorerRecentRoute,
-  ProjectRefLogsExplorerSavedRoute: ProjectRefLogsExplorerSavedRoute,
   ProjectRefLogsExplorerTemplatesRoute: ProjectRefLogsExplorerTemplatesRoute,
   ProjectRefLogsExplorerIndexRoute: ProjectRefLogsExplorerIndexRoute,
 }
@@ -7296,10 +6967,10 @@ interface ProjectRefObservabilityRouteChildren {
   ProjectRefObservabilityDatabaseRoute: typeof ProjectRefObservabilityDatabaseRoute
   ProjectRefObservabilityEdgeFunctionsRoute: typeof ProjectRefObservabilityEdgeFunctionsRoute
   ProjectRefObservabilityPostgrestRoute: typeof ProjectRefObservabilityPostgrestRoute
-  ProjectRefObservabilityQueryInsightsRoute: typeof ProjectRefObservabilityQueryInsightsRoute
   ProjectRefObservabilityQueryPerformanceRoute: typeof ProjectRefObservabilityQueryPerformanceRoute
   ProjectRefObservabilityRealtimeRoute: typeof ProjectRefObservabilityRealtimeRoute
   ProjectRefObservabilityStorageRoute: typeof ProjectRefObservabilityStorageRoute
+  ProjectRefObservabilityWarehouseRoute: typeof ProjectRefObservabilityWarehouseRoute
   ProjectRefObservabilityIndexRoute: typeof ProjectRefObservabilityIndexRoute
 }
 
@@ -7316,12 +6987,12 @@ const ProjectRefObservabilityRouteChildren: ProjectRefObservabilityRouteChildren
       ProjectRefObservabilityEdgeFunctionsRoute,
     ProjectRefObservabilityPostgrestRoute:
       ProjectRefObservabilityPostgrestRoute,
-    ProjectRefObservabilityQueryInsightsRoute:
-      ProjectRefObservabilityQueryInsightsRoute,
     ProjectRefObservabilityQueryPerformanceRoute:
       ProjectRefObservabilityQueryPerformanceRoute,
     ProjectRefObservabilityRealtimeRoute: ProjectRefObservabilityRealtimeRoute,
     ProjectRefObservabilityStorageRoute: ProjectRefObservabilityStorageRoute,
+    ProjectRefObservabilityWarehouseRoute:
+      ProjectRefObservabilityWarehouseRoute,
     ProjectRefObservabilityIndexRoute: ProjectRefObservabilityIndexRoute,
   }
 
@@ -7464,6 +7135,7 @@ interface ProjectRefRouteChildren {
   ProjectRefExplorerRoute: typeof ProjectRefExplorerRouteWithChildren
   ProjectRefFunctionsRoute: typeof ProjectRefFunctionsRouteWithChildren
   ProjectRefIntegrationsRoute: typeof ProjectRefIntegrationsRouteWithChildren
+  ProjectRefIssuesRoute: typeof ProjectRefIssuesRouteWithChildren
   ProjectRefLogsRoute: typeof ProjectRefLogsRouteWithChildren
   ProjectRefMergeRoute: typeof ProjectRefMergeRoute
   ProjectRefObservabilityRoute: typeof ProjectRefObservabilityRouteWithChildren
@@ -7485,6 +7157,7 @@ const ProjectRefRouteChildren: ProjectRefRouteChildren = {
   ProjectRefExplorerRoute: ProjectRefExplorerRouteWithChildren,
   ProjectRefFunctionsRoute: ProjectRefFunctionsRouteWithChildren,
   ProjectRefIntegrationsRoute: ProjectRefIntegrationsRouteWithChildren,
+  ProjectRefIssuesRoute: ProjectRefIssuesRouteWithChildren,
   ProjectRefLogsRoute: ProjectRefLogsRouteWithChildren,
   ProjectRefMergeRoute: ProjectRefMergeRoute,
   ProjectRefObservabilityRoute: ProjectRefObservabilityRouteWithChildren,
@@ -7560,8 +7233,10 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRouteWithChildren,
   AuthorizeRoute: AuthorizeRoute,
   AwsMarketplaceOnboardingRoute: AwsMarketplaceOnboardingRoute,
+  BuilderdayRoute: BuilderdayRoute,
   ClaimProjectRoute: ClaimProjectRoute,
   JoinRoute: JoinRoute,
+  LaunchWeekRoute: LaunchWeekRoute,
   LogoutRoute: LogoutRoute,
   MaintenanceRoute: MaintenanceRoute,
   NewProjectRoute: NewProjectRoute,
@@ -7576,7 +7251,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiGetIpAddressRoute: ApiGetIpAddressRoute,
   ApiGetS3KeysRoute: ApiGetS3KeysRoute,
   ApiGetUtcTimeRoute: ApiGetUtcTimeRoute,
-  ApiParseQueryRoute: ApiParseQueryRoute,
   ApiScopedAccessTokenPermissionsRoute: ApiScopedAccessTokenPermissionsRoute,
   ApiStatusPageRoute: ApiStatusPageRoute,
   IntegrationsVercelRoute: IntegrationsVercelRouteWithChildren,
@@ -7592,18 +7266,14 @@ const rootRouteChildren: RootRouteChildren = {
   ApiIntegrationsStripeSyncRoute: ApiIntegrationsStripeSyncRoute,
   ApiPlatformDeploymentModeRoute: ApiPlatformDeploymentModeRoute,
   IntegrationsGithubAuthorizeRoute: IntegrationsGithubAuthorizeRoute,
-  ApiConnectIndexRoute: ApiConnectIndexRoute,
   ApiMcpIndexRoute: ApiMcpIndexRoute,
   ApiAiCodeCompleteRoute: ApiAiCodeCompleteRoute,
   ApiAiFeedbackClassifyRoute: ApiAiFeedbackClassifyRoute,
   ApiAiFeedbackRateRoute: ApiAiFeedbackRateRoute,
-  ApiAiOnboardingDesignRoute: ApiAiOnboardingDesignRoute,
   ApiAiSqlCheckApiKeyRoute: ApiAiSqlCheckApiKeyRoute,
   ApiAiSqlCronV2Route: ApiAiSqlCronV2Route,
   ApiAiSqlFilterV1Route: ApiAiSqlFilterV1Route,
   ApiAiSqlGenerateV4Route: ApiAiSqlGenerateV4Route,
-  ApiAiSqlParseClientCodeRoute: ApiAiSqlParseClientCodeRoute,
-  ApiAiSqlPolicyRoute: ApiAiSqlPolicyRoute,
   ApiAiSqlTitleV2Route: ApiAiSqlTitleV2Route,
   ApiPlatformIntegrationsSlugRoute: ApiPlatformIntegrationsSlugRoute,
   ApiPlatformTelemetryEventRoute: ApiPlatformTelemetryEventRoute,
@@ -7623,19 +7293,6 @@ const rootRouteChildren: RootRouteChildren = {
     ApiPlatformIntegrationsGithubRepositoriesRoute,
   ApiPlatformOrganizationsSlugProjectsRoute:
     ApiPlatformOrganizationsSlugProjectsRoute,
-  ApiPlatformPgMetaRefColumnPrivilegesRoute:
-    ApiPlatformPgMetaRefColumnPrivilegesRoute,
-  ApiPlatformPgMetaRefExtensionsRoute: ApiPlatformPgMetaRefExtensionsRoute,
-  ApiPlatformPgMetaRefForeignTablesRoute:
-    ApiPlatformPgMetaRefForeignTablesRoute,
-  ApiPlatformPgMetaRefMaterializedViewsRoute:
-    ApiPlatformPgMetaRefMaterializedViewsRoute,
-  ApiPlatformPgMetaRefPoliciesRoute: ApiPlatformPgMetaRefPoliciesRoute,
-  ApiPlatformPgMetaRefPublicationsRoute: ApiPlatformPgMetaRefPublicationsRoute,
-  ApiPlatformPgMetaRefTablesRoute: ApiPlatformPgMetaRefTablesRoute,
-  ApiPlatformPgMetaRefTriggersRoute: ApiPlatformPgMetaRefTriggersRoute,
-  ApiPlatformPgMetaRefTypesRoute: ApiPlatformPgMetaRefTypesRoute,
-  ApiPlatformPgMetaRefViewsRoute: ApiPlatformPgMetaRefViewsRoute,
   ApiPlatformProjectsRefDatabasesRoute: ApiPlatformProjectsRefDatabasesRoute,
   ApiPlatformProjectsRefInfraMonitoringRoute:
     ApiPlatformProjectsRefInfraMonitoringRoute,
@@ -7643,7 +7300,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPlatformProjectsRefRunLintsRoute: ApiPlatformProjectsRefRunLintsRoute,
   ApiPlatformProjectsRefSettingsRoute: ApiPlatformProjectsRefSettingsRoute,
   ApiPlatformProjectsRefStatusRoute: ApiPlatformProjectsRefStatusRoute,
-  ApiPlatformPropsOrgSlugRoute: ApiPlatformPropsOrgSlugRoute,
   ApiV1ProjectsRefApiKeysRoute: ApiV1ProjectsRefApiKeysRouteWithChildren,
   ApiPlatformProjectsRefIndexRoute: ApiPlatformProjectsRefIndexRoute,
   ApiPlatformAuthRefValidateSpamRoute: ApiPlatformAuthRefValidateSpamRoute,
@@ -7655,8 +7311,8 @@ const rootRouteChildren: RootRouteChildren = {
     ApiPlatformProjectsRefApiKeysTemporaryRoute,
   ApiPlatformProjectsRefApiGraphqlRoute: ApiPlatformProjectsRefApiGraphqlRoute,
   ApiPlatformProjectsRefApiRestRoute: ApiPlatformProjectsRefApiRestRoute,
-  ApiPlatformProjectsRefBillingAddonsRoute:
-    ApiPlatformProjectsRefBillingAddonsRoute,
+  ApiPlatformProjectsRefBackupsRestoreRoute:
+    ApiPlatformProjectsRefBackupsRestoreRoute,
   ApiPlatformProjectsRefConfigPgbouncerRoute:
     ApiPlatformProjectsRefConfigPgbouncerRoute,
   ApiPlatformProjectsRefConfigPostgrestRoute:
@@ -7669,7 +7325,6 @@ const rootRouteChildren: RootRouteChildren = {
     ApiPlatformProjectsRefConfigSupavisorRoute,
   ApiPlatformProjectsRefContentCountRoute:
     ApiPlatformProjectsRefContentCountRoute,
-  ApiPlatformPropsProjectRefApiRoute: ApiPlatformPropsProjectRefApiRoute,
   ApiPlatformStorageRefCredentialsIdRoute:
     ApiPlatformStorageRefCredentialsIdRoute,
   ApiV1ProjectsRefDatabaseMigrationsRoute:
@@ -7677,11 +7332,10 @@ const rootRouteChildren: RootRouteChildren = {
   ApiV1ProjectsRefTypesTypescriptRoute: ApiV1ProjectsRefTypesTypescriptRoute,
   ApiPlatformAuthRefUsersIndexRoute: ApiPlatformAuthRefUsersIndexRoute,
   ApiPlatformPgMetaRefQueryIndexRoute: ApiPlatformPgMetaRefQueryIndexRoute,
-  ApiPlatformProjectsRefConfigIndexRoute:
-    ApiPlatformProjectsRefConfigIndexRoute,
+  ApiPlatformProjectsRefBackupsIndexRoute:
+    ApiPlatformProjectsRefBackupsIndexRoute,
   ApiPlatformProjectsRefContentIndexRoute:
     ApiPlatformProjectsRefContentIndexRoute,
-  ApiPlatformPropsProjectRefIndexRoute: ApiPlatformPropsProjectRefIndexRoute,
   ApiPlatformStorageRefBucketsIndexRoute:
     ApiPlatformStorageRefBucketsIndexRoute,
   ApiPlatformStorageRefCredentialsIndexRoute:
@@ -7715,8 +7369,6 @@ const rootRouteChildren: RootRouteChildren = {
     ApiPlatformStorageRefVectorBucketsIdIndexRoute,
   ApiV1ProjectsRefFunctionsSlugIndexRoute:
     ApiV1ProjectsRefFunctionsSlugIndexRoute,
-  ApiPlatformStorageRefBucketsIdObjectsDownloadRoute:
-    ApiPlatformStorageRefBucketsIdObjectsDownloadRoute,
   ApiPlatformStorageRefBucketsIdObjectsListRoute:
     ApiPlatformStorageRefBucketsIdObjectsListRoute,
   ApiPlatformStorageRefBucketsIdObjectsListV2Route:

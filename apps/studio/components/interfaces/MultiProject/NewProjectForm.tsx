@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useRouter } from 'next/router'
+import { useNavigate, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Button, Form, FormControl, FormField, Input } from 'ui'
@@ -26,6 +26,7 @@ const NewProjectSchema = z.object({ projectName: FormSchema.innerType().shape.pr
 type NewProjectValues = z.infer<typeof NewProjectSchema>
 
 export const NewProjectForm = () => {
+  const navigate = useNavigate()
   const router = useRouter()
   const [error, setError] = useState<string>()
 
@@ -39,7 +40,7 @@ export const NewProjectForm = () => {
     isPending,
     isSuccess,
   } = useProjectCreateMutation({
-    onSuccess: (res) => router.push(`/project/${res.ref}`),
+    onSuccess: (res) => navigate({ to: '/project/$ref', params: { ref: res.ref } }),
     onError: (err) => setError(err.message),
   })
 
@@ -68,7 +69,7 @@ export const NewProjectForm = () => {
                 type="button"
                 variant="default"
                 disabled={isPending}
-                onClick={() => router.back()}
+                onClick={() => router.history.back()}
               >
                 Cancel
               </Button>

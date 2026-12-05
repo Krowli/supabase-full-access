@@ -1,10 +1,9 @@
 import { screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import NewProjectPage from '@/pages/new-project'
-import Wizard from '@/pages/new/[slug]'
-import { customRender } from '@/tests/lib/custom-render'
-import { routerMock } from '@/tests/lib/route-mock'
+import { Route as NewProjectRoute } from '@/routes/new-project'
+import { Route as WizardRoute } from '@/routes/new/$slug'
+import { renderRoute } from '@/tests/lib/route-render'
 
 /**
  * Fork: which form "New project" opens (deploy/platform/SPEC.md M6). Upstream's `/new/<slug>` sends
@@ -28,25 +27,39 @@ vi.mock('@/components/interfaces/MultiProject/NewProjectForm', () => ({
   NewProjectForm: () => <div data-testid="fork-form" />,
 }))
 
+vi.mock('@/components/layouts/DefaultLayout', () => ({
+  DefaultLayout: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}))
+
+// keep the wizard column markup but skip the auth guard
+vi.mock(import('@/components/layouts/WizardLayout'), async (importOriginal) => {
+  const actual = await importOriginal()
+  return { ...actual, default: actual.WizardLayoutWithoutAuth }
+})
+
+const renderWizard = () =>
+  renderRoute(WizardRoute, { routeId: '/new/$slug', url: '/new/default-org-slug' })
+
+const renderNewProject = () =>
+  renderRoute(NewProjectRoute, { routeId: '/new-project', url: '/new-project' })
+
 beforeEach(() => {
   flags.multiProject = false
 })
 
 describe('without the multi-project flag', () => {
   it('/new/<slug> shows upstream form', async () => {
-    routerMock.setCurrentUrl('/new/default-org-slug')
-    customRender(<Wizard dehydratedState={undefined} />)
+    const { router } = await renderWizard()
 
     expect(screen.getByTestId('upstream-form')).toBeInTheDocument()
-    expect(routerMock.asPath).toBe('/new/default-org-slug')
+    expect(router.state.location.pathname).toBe('/new/default-org-slug')
   })
 
   it('/new-project sends the visitor home', async () => {
-    routerMock.setCurrentUrl('/new-project')
-    customRender(<NewProjectPage dehydratedState={undefined} />)
+    const { router } = await renderNewProject()
 
     expect(screen.queryByTestId('fork-form')).not.toBeInTheDocument()
-    await waitFor(() => expect(routerMock.asPath).toBe('/'))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'))
   })
 })
 
@@ -56,18 +69,16 @@ describe('with the multi-project flag', () => {
   })
 
   it('/new/<slug> goes to /new-project without drawing upstream form', async () => {
-    routerMock.setCurrentUrl('/new/default-org-slug')
-    customRender(<Wizard dehydratedState={undefined} />)
+    const { router } = await renderWizard()
 
     expect(screen.queryByTestId('upstream-form')).not.toBeInTheDocument()
-    await waitFor(() => expect(routerMock.asPath).toBe('/new-project'))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/new-project'))
   })
 
-  it('/new-project shows the fork form', () => {
-    routerMock.setCurrentUrl('/new-project')
-    customRender(<NewProjectPage dehydratedState={undefined} />)
+  it('/new-project shows the fork form', async () => {
+    const { router } = await renderNewProject()
 
     expect(screen.getByTestId('fork-form')).toBeInTheDocument()
-    expect(routerMock.asPath).toBe('/new-project')
+    expect(router.state.location.pathname).toBe('/new-project')
   })
 })

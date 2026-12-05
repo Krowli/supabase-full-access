@@ -119,6 +119,8 @@ describe('api/self-hosted/auth-config/defaults', () => {
       ['SECURITY_CAPTCHA_PROVIDER', 'hcaptcha'],
       ['SECURITY_MANUAL_LINKING_ENABLED', false],
       ['EXTERNAL_EMAIL_ENABLED', true],
+      // GoTrue's `MagicLinkEnabled` defaults to true, which the platform says as "not disabled".
+      ['EXTERNAL_EMAIL_MAGIC_LINK_DISABLED', false],
       ['EXTERNAL_PHONE_ENABLED', false],
       ['EXTERNAL_ANONYMOUS_USERS_ENABLED', false],
       ['MAILER_AUTOCONFIRM', false],

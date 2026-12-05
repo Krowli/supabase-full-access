@@ -1,10 +1,12 @@
-import { render, screen } from '@testing-library/react'
+import { createRootRoute, createRoute, RouterContextProvider } from '@tanstack/react-router'
+import { render, screen, waitFor } from '@testing-library/react'
 import { type ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { MobileSheetProvider } from '../Navigation/NavigationBar/MobileSheetContext'
 import { ProjectLayout } from './index'
 import type { MobileMenuContentProps } from './LayoutHeader/MobileMenuContent'
+import { createTestRouter } from '@/tests/lib/custom-render'
 
 /**
  * Fork: a multi-project Studio shows the building and failed screens on every page that needs the
@@ -29,64 +31,28 @@ vi.mock('@/components/interfaces/MultiProject/ProvisioningState', async (importO
   ),
 }))
 
-const { mockRouter, mockSetSelectedDatabaseId, mockSetMobileMenuOpen } = vi.hoisted(() => ({
-  mockRouter: {
-    pathname: '/project/[ref]/observability/query-performance',
-    asPath: '/project/default/observability/query-performance',
-    push: vi.fn(),
-    replace: vi.fn(),
-  },
+const { mockSetSelectedDatabaseId, mockSetMobileMenuOpen } = vi.hoisted(() => ({
   mockSetSelectedDatabaseId: vi.fn(),
   mockSetMobileMenuOpen: vi.fn(),
 }))
 
-const {
-  mockAddBanner,
-  mockDismissBanner,
-  mockProjectState,
-  mockResourceWarningsState,
-  mockUseLocalStorageQuery,
-} = vi.hoisted(() => ({
-  mockAddBanner: vi.fn(),
-  mockDismissBanner: vi.fn(),
-  mockProjectState: {
-    current: {
-      ref: 'default',
-      name: 'Project 1',
-      status: 'ACTIVE_HEALTHY',
-      postgrestStatus: 'ONLINE',
-      infra_compute_size: undefined as string | undefined,
-      integration_source: null as string | null,
+const { mockAddBanner, mockDismissBanner, mockProjectState, mockUseLocalStorageQuery } = vi.hoisted(
+  () => ({
+    mockAddBanner: vi.fn(),
+    mockDismissBanner: vi.fn(),
+    mockProjectState: {
+      current: {
+        ref: 'default',
+        name: 'Project 1',
+        status: 'ACTIVE_HEALTHY',
+        postgrestStatus: 'ONLINE',
+        infra_compute_size: undefined as string | undefined,
+        integration_source: null as string | null,
+      },
     },
-  },
-  mockResourceWarningsState: { current: undefined as any[] | undefined },
-  mockUseLocalStorageQuery: vi.fn(),
-}))
-
-vi.mock('next/router', () => ({
-  useRouter: () => mockRouter,
-}))
-
-vi.mock('next/head', async () => {
-  const React = await import('react')
-
-  const Head = ({ children }: { children?: ReactNode }) => {
-    React.useEffect(() => {
-      const titleElement = React.Children.toArray(children).find(
-        (child) => React.isValidElement(child) && child.type === 'title'
-      )
-
-      if (!React.isValidElement<{ children: ReactNode }>(titleElement)) return
-
-      const titleText = React.Children.toArray(titleElement.props.children).join('')
-      document.title = titleText
-    }, [children])
-
-    return null
-  }
-
-  return { default: Head }
-})
+    mockUseLocalStorageQuery: vi.fn(),
+  })
+)
 
 vi.mock('common', () => ({
   useParams: () => ({ ref: 'default' }),
@@ -95,8 +61,8 @@ vi.mock('common', () => ({
     (_value: unknown) => {},
   IS_PLATFORM: false,
   LOCAL_STORAGE_KEYS: {
-    FREE_MICRO_UPGRADE_BANNER_DISMISSED: (ref: string) =>
-      `free-micro-upgrade-banner-dismissed-${ref}`,
+    FREE_MICRO_UPGRADE_BANNER_DISMISSED_AT: (ref: string) =>
+      `free-micro-upgrade-banner-dismissed-at-${ref}`,
     PROJECT_INTEGRATION_BANNER_DISMISSED: (ref: string, integrationSource: string) =>
       `project-integration-banner-dismissed-${ref}-${integrationSource}`,
   },
@@ -112,7 +78,8 @@ vi.mock('motion/react', () => ({
   },
 }))
 
-vi.mock('ui', () => ({
+vi.mock('ui', async () => ({
+  ...(await import('ui/src/components/shadcn/ui/resizable')),
   cn: (...classes: Array<string | false | null | undefined>) => classes.filter(Boolean).join(' '),
   Alert: ({ children, ...props }: any) => <div {...props}>{children}</div>,
   AlertDescription: ({ children, ...props }: any) => <div {...props}>{children}</div>,
@@ -123,9 +90,6 @@ vi.mock('ui', () => ({
   CommandItem: { displayName: 'CommandItem' },
   CommandList: { displayName: 'CommandList' },
   LogoLoader: () => <div data-testid="logo-loader" />,
-  ResizableHandle: (props: any) => <div {...props} />,
-  ResizablePanel: ({ children, ...props }: any) => <div {...props}>{children}</div>,
-  ResizablePanelGroup: ({ children, ...props }: any) => <div {...props}>{children}</div>,
   Sidebar: ({ children, ...props }: any) => <div {...props}>{children}</div>,
   SidebarContent: ({ children, ...props }: any) => <div {...props}>{children}</div>,
   SidebarFooter: ({ children, ...props }: any) => <div {...props}>{children}</div>,
@@ -134,7 +98,6 @@ vi.mock('ui', () => ({
   SidebarMenuButton: (props: any) => <div {...props} />,
   SidebarMenuItem: (props: any) => <div {...props} />,
   useIsMobile: () => false,
-  usePanelRef: () => undefined,
   useSidebar: () => ({ setOpen: vi.fn() }),
 }))
 
@@ -197,7 +160,6 @@ vi.mock('@/hooks/misc/useLocalStorage', () => ({
 vi.mock('@/components/ui/BannerStack/BannerStackProvider', () => ({
   BANNER_ID: {
     FREE_MICRO_UPGRADE: 'free-micro-upgrade-banner',
-    SELECT_26: 'select-2026-banner',
   },
   useBannerStack: () => ({
     addBanner: mockAddBanner,
@@ -210,9 +172,7 @@ vi.mock('@/components/ui/BannerStack/Banners/BannerFreeMicroUpgrade', () => ({
   BannerFreeMicroUpgrade: () => null,
 }))
 
-vi.mock('@/data/usage/resource-warnings-query', () => ({
-  useResourceWarningsQuery: () => ({ data: mockResourceWarningsState.current }),
-}))
+vi.mock('@/data/usage/resource-warnings-query', () => ({}))
 
 vi.mock('@/hooks/misc/useSelectedOrganization', () => ({
   useSelectedOrganizationQuery: () => ({
@@ -263,30 +223,44 @@ vi.mock('./LayoutHeader/MobileMenuContent', async (importOriginal) => {
 })
 
 vi.mock('../Navigation/ProductMenuBar', () => ({
-  ProductMenuBar: () => null,
+  ProductMenuBar: ({ children }: { children: ReactNode }) => <>{children}</>,
 }))
 
-const renderPage = (pathname: string, status: string) => {
-  mockRouter.pathname = pathname
-  mockRouter.asPath = pathname.replace('[ref]', 'default')
-  mockProjectState.current = { ...mockProjectState.current, status }
-  return render(
-    <MobileSheetProvider>
-      <ProjectLayout product="Database">
-        <div data-testid="page" />
-      </ProjectLayout>
-    </MobileSheetProvider>
-  )
+const HOME = '/project/default'
+const EDITOR = '/project/default/editor'
+const SETTINGS = '/project/default/settings/general'
+const PROJECT_LIST = '/org/default-org-slug'
+
+const createProjectRouter = async (url: string) => {
+  const rootRoute = createRootRoute()
+  const routes = [
+    '/project/$ref',
+    '/project/$ref/editor',
+    '/project/$ref/settings/general',
+    '/org/$slug',
+  ].map((path) => createRoute({ getParentRoute: () => rootRoute, path }))
+  const router = createTestRouter(url, rootRoute.addChildren(routes))
+  await router.load()
+  return router
 }
 
-const HOME = '/project/[ref]'
-const EDITOR = '/project/[ref]/editor'
-const SETTINGS = '/project/[ref]/settings/general'
+const renderPage = async (url: string, status: string) => {
+  mockProjectState.current = { ...mockProjectState.current, status }
+  const router = await createProjectRouter(url)
+  render(
+    <RouterContextProvider router={router}>
+      <MobileSheetProvider>
+        <ProjectLayout product="Database">
+          <div data-testid="page" />
+        </ProjectLayout>
+      </MobileSheetProvider>
+    </RouterContextProvider>
+  )
+  return router
+}
 
 beforeEach(() => {
   flags.multiProject = false
-  mockRouter.replace.mockClear()
-  mockResourceWarningsState.current = undefined
   mockUseLocalStorageQuery.mockImplementation(() => [false, vi.fn(), { isSuccess: true }])
   mockProjectState.current = {
     ref: 'default',
@@ -308,15 +282,15 @@ describe('ProjectLayout with the multi-project flag', () => {
     [HOME, 'INIT_FAILED'],
     [EDITOR, 'INIT_FAILED'],
     [EDITOR, 'UNKNOWN'],
-  ])('shows provisioning on %s while the project is %s', (pathname, status) => {
-    renderPage(pathname, status)
+  ])('shows provisioning on %s while the project is %s', async (url, status) => {
+    await renderPage(url, status)
 
     expect(screen.getByTestId('provisioning-state')).toHaveTextContent(status)
     expect(screen.queryByTestId('page')).not.toBeInTheDocument()
   })
 
-  it('keeps settings reachable for a failed project, so it can be deleted', () => {
-    renderPage(SETTINGS, 'INIT_FAILED')
+  it('keeps settings reachable for a failed project, so it can be deleted', async () => {
+    await renderPage(SETTINGS, 'INIT_FAILED')
 
     expect(screen.getByTestId('page')).toBeInTheDocument()
     expect(screen.queryByTestId('provisioning-state')).not.toBeInTheDocument()
@@ -324,22 +298,22 @@ describe('ProjectLayout with the multi-project flag', () => {
 
   it.each([HOME, EDITOR, SETTINGS])(
     'sends default without a stack (REMOVED) to the project list from %s',
-    (pathname) => {
-      renderPage(pathname, 'REMOVED')
+    async (url) => {
+      const router = await renderPage(url, 'REMOVED')
 
-      expect(mockRouter.replace).toHaveBeenCalledWith('/org/default-org-slug')
+      await waitFor(() => expect(router.state.location.pathname).toBe(PROJECT_LIST))
       expect(screen.queryByTestId('page')).not.toBeInTheDocument()
     }
   )
 
-  it('shows a project being deleted on its database pages', () => {
-    renderPage(EDITOR, 'GOING_DOWN')
+  it('shows a project being deleted on its database pages', async () => {
+    await renderPage(EDITOR, 'GOING_DOWN')
 
     expect(screen.getByTestId('provisioning-state')).toHaveTextContent('GOING_DOWN')
   })
 
-  it('shows the page once the project is running', () => {
-    renderPage(HOME, 'ACTIVE_HEALTHY')
+  it('shows the page once the project is running', async () => {
+    await renderPage(HOME, 'ACTIVE_HEALTHY')
 
     expect(screen.getByTestId('page')).toBeInTheDocument()
     expect(screen.queryByTestId('provisioning-state')).not.toBeInTheDocument()
@@ -351,16 +325,17 @@ describe('ProjectLayout without the flag', () => {
     [HOME, 'COMING_UP'],
     [HOME, 'INIT_FAILED'],
     [EDITOR, 'INIT_FAILED'],
-  ])('draws %s for a %s project as upstream does', (pathname, status) => {
-    renderPage(pathname, status)
+  ])('draws %s for a %s project as upstream does', async (url, status) => {
+    await renderPage(url, status)
 
     expect(screen.getByTestId('page')).toBeInTheDocument()
     expect(screen.queryByTestId('provisioning-state')).not.toBeInTheDocument()
   })
 
-  it('leaves a REMOVED default where upstream puts it', () => {
-    renderPage(HOME, 'REMOVED')
+  it('leaves a REMOVED default where upstream puts it', async () => {
+    const router = await renderPage(HOME, 'REMOVED')
 
-    expect(mockRouter.replace).not.toHaveBeenCalledWith('/org/default-org-slug')
+    expect(screen.getByTestId('page')).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe(HOME)
   })
 })

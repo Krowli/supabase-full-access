@@ -27,7 +27,9 @@ describe('forwardBackupRequest', () => {
   it('starts a backup and a restore, passing only the snapshot and the name', async () => {
     let restoreBody: unknown
     mswServer.use(
-      http.post(`${BASE}/projects/${REF}/backups`, () => HttpResponse.json({ id: 1, status: 'queued' }, { status: 202 })),
+      http.post(`${BASE}/projects/${REF}/backups`, () =>
+        HttpResponse.json({ id: 1, status: 'queued' }, { status: 202 })
+      ),
       http.post(`${BASE}/projects/${REF}/restore`, async ({ request }) => {
         restoreBody = await request.json()
         return HttpResponse.json({ id: 2, status: 'queued' }, { status: 202 })

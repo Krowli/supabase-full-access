@@ -8,7 +8,6 @@ import { projectKeys } from '@/data/projects/keys'
 import { API_URL } from '@/lib/constants'
 import { customRender } from '@/tests/lib/custom-render'
 import { mswServer } from '@/tests/lib/msw'
-import { routerMock } from '@/tests/lib/route-mock'
 
 /**
  * Fork: the building and failed screens of a multi-project Studio (deploy/platform/SPEC.md M6).
@@ -35,7 +34,6 @@ let calls: { method: string; path: string }[]
 beforeEach(() => {
   calls = []
   project.current = { ref: REF, name: 'Shop', status: 'INIT_FAILED' }
-  routerMock.setCurrentUrl(`/project/${REF}`)
   mswServer.use(
     http.post(`${API_URL}/platform/projects/:ref/retry`, ({ params }) => {
       calls.push({ method: 'POST', path: `/platform/projects/${params.ref}/retry` })
@@ -98,7 +96,9 @@ describe('ProvisioningState', () => {
   })
 
   it('deletes the project after its name is typed, then goes to default', async () => {
-    customRender(<ProvisioningState status="INIT_FAILED" />)
+    const { router } = customRender(<ProvisioningState status="INIT_FAILED" />, {
+      initialUrl: `/project/${REF}`,
+    })
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete project' }))
     const confirm = await screen.findByRole('button', { name: 'I understand, delete this project' })
@@ -110,13 +110,15 @@ describe('ProvisioningState', () => {
     })
     fireEvent.click(confirm)
 
-    await waitFor(() => expect(routerMock.asPath).toBe('/project/default'))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/project/default'))
     expect(calls).toEqual([{ method: 'DELETE', path: `/platform/projects/${REF}` }])
   })
 
   it('shows a project being deleted, and deletes again through the local route', async () => {
     project.current = { ref: REF, name: 'Shop', status: 'GOING_DOWN' }
-    customRender(<ProvisioningState status="GOING_DOWN" />)
+    const { router } = customRender(<ProvisioningState status="GOING_DOWN" />, {
+      initialUrl: `/project/${REF}`,
+    })
 
     expect(screen.getByText('Shop is being deleted')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument()
@@ -128,7 +130,7 @@ describe('ProvisioningState', () => {
     })
     fireEvent.click(screen.getByRole('button', { name: 'I understand, delete this project' }))
 
-    await waitFor(() => expect(routerMock.asPath).toBe('/project/default'))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/project/default'))
     expect(calls).toEqual([{ method: 'DELETE', path: `/platform/projects/${REF}` }])
   })
 })

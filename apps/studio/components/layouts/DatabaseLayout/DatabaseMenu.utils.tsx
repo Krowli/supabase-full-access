@@ -17,7 +17,7 @@ export const useGenerateDatabaseMenu = (): ProductMenuGroup[] => {
   const { ref } = useParams()
   const { data: project } = useSelectedProjectQuery()
 
-  const { databaseReplication: showPgReplicate, databaseRoles: showRoles } = useIsFeatureEnabled([
+  const { databaseReplication: showPipelines, databaseRoles: showRoles } = useIsFeatureEnabled([
     'database:replication',
     'database:roles',
     'integrations:wrappers',
@@ -27,7 +27,7 @@ export const useGenerateDatabaseMenu = (): ProductMenuGroup[] => {
 
   const pitrEnabled = addons?.selected_addons.some((addon) => addon.type === 'pitr') ?? false
   const columnLevelPrivileges = useIsColumnLevelPrivilegesEnabled()
-  const enablePgReplicate = useIsPipelinesEnabled()
+  const hasPipelinesDestinationAccess = useIsPipelinesEnabled()
 
   const getDatabaseURL = (path: string) => `/project/${ref}/database/${path}`
 
@@ -123,11 +123,11 @@ export const useGenerateDatabaseMenu = (): ProductMenuGroup[] => {
       title: 'Platform',
       items: [
         IS_PLATFORM &&
-          showPgReplicate && {
+          showPipelines && {
             name: 'Pipelines',
             key: 'pipelines',
             url: getDatabaseURL('pipelines'),
-            label: enablePgReplicate ? 'New' : undefined,
+            label: hasPipelinesDestinationAccess ? 'New' : undefined,
             shortcutId: SHORTCUT_IDS.NAV_DATABASE_REPLICATION,
           },
         // Fork: a multi-project Studio has the platform's backups (deploy/platform/SPEC.md §19).

@@ -2,7 +2,6 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { http, HttpResponse } from 'msw'
-import { createMocks } from 'node-mocks-http'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { DEFAULT_AUTH_JWT_SECRET } from './constants'
@@ -45,13 +44,15 @@ const twoProjects = () =>
     projects: { default: {}, proj1: { name: 'Project one', env: PROJ1 } },
   })
 
-const callWrapped = async (query: Record<string, string>, body?: Record<string, unknown>) => {
-  const { req, res } = createMocks({ method: 'POST', query, body })
-  const handler = vi.fn(async () => {
-    res.status(200).json({ host: projectEnv('POSTGRES_HOST') ?? null })
+const callWrapped = async (params: Record<string, string>, body?: Record<string, unknown>) => {
+  const request = new Request('http://localhost/api/test', {
+    method: 'POST',
+    headers: body ? { 'Content-Type': 'application/json' } : {},
+    body: body ? JSON.stringify(body) : undefined,
   })
-  await withProjectContext(req, res, handler)
-  return { res, handler }
+  const handler = vi.fn(async () => Response.json({ host: projectEnv('POSTGRES_HOST') ?? null }))
+  const response = await withProjectContext(request, params, handler)
+  return { status: response.status, json: await response.json(), handler }
 }
 
 beforeEach(() => {
@@ -97,11 +98,11 @@ describe('without a registry', () => {
   })
 
   it('runs the handler as-is, whatever the ref', async () => {
-    const { res, handler } = await callWrapped({ ref: 'no-such-project' })
+    const { status, json, handler } = await callWrapped({ ref: 'no-such-project' })
 
     expect(handler).toHaveBeenCalledOnce()
-    expect(res._getStatusCode()).toBe(200)
-    expect(res._getJSONData()).toEqual({ host: 'db' })
+    expect(status).toBe(200)
+    expect(json).toEqual({ host: 'db' })
   })
 
   it('signs admin tokens and reports the project secret with AUTH_JWT_SECRET', () => {
@@ -126,23 +127,23 @@ describe('with a registry of two projects', () => {
   })
 
   it('resolves each ref to its own backends', async () => {
-    expect((await callWrapped({ ref: 'proj1' })).res._getJSONData()).toEqual({
+    expect((await callWrapped({ ref: 'proj1' })).json).toEqual({
       host: 'supabase-db-uuid1',
     })
-    expect((await callWrapped({ ref: 'default' })).res._getJSONData()).toEqual({ host: 'db' })
+    expect((await callWrapped({ ref: 'default' })).json).toEqual({ host: 'db' })
   })
 
   it('answers 404 for a ref the registry does not hold, without running the handler', async () => {
-    const { res, handler } = await callWrapped({ ref: 'nope' })
+    const { status, json, handler } = await callWrapped({ ref: 'nope' })
 
     expect(handler).not.toHaveBeenCalled()
-    expect(res._getStatusCode()).toBe(404)
-    expect(res._getJSONData()).toEqual({ error: { message: 'Project nope not found' } })
+    expect(status).toBe(404)
+    expect(json).toEqual({ error: { message: 'Project nope not found' } })
   })
 
   it('takes the ref from the body when the route has none', async () => {
-    const { res } = await callWrapped({}, { projectRef: 'proj1' })
-    expect(res._getJSONData()).toEqual({ host: 'supabase-db-uuid1' })
+    const { json } = await callWrapped({}, { projectRef: 'proj1' })
+    expect(json).toEqual({ host: 'supabase-db-uuid1' })
   })
 
   it('refuses to guess a project for code running outside any request context', () => {
@@ -388,9 +389,9 @@ describe('registry from the control plane', () => {
   })
 
   it('answers 404 for a ref the control plane does not hold', async () => {
-    const { res, handler } = await callWrapped({ ref: 'zzzzzzzzzzzzzzzzzzzz' })
+    const { status, handler } = await callWrapped({ ref: 'zzzzzzzzzzzzzzzzzzzz' })
     expect(handler).not.toHaveBeenCalled()
-    expect(res._getStatusCode()).toBe(404)
+    expect(status).toBe(404)
   })
 
   it('lists a project that has no stack yet as coming up, and refuses its backends', async () => {

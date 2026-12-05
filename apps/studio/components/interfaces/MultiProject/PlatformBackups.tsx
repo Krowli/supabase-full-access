@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Badge, Button, Input } from 'ui'
@@ -53,8 +53,16 @@ const RUN_LABEL: Record<PlatformBackupRun['kind'], string> = {
 }
 
 const StatusBadge = ({ status }: { status: PlatformBackupRun['status'] }) => (
-  <Badge variant={status === 'failed' ? 'destructive' : status === 'succeeded' ? 'success' : 'default'}>
-    {status === 'queued' ? 'Waiting' : status === 'running' ? 'Running' : status === 'succeeded' ? 'Done' : 'Failed'}
+  <Badge
+    variant={status === 'failed' ? 'destructive' : status === 'succeeded' ? 'success' : 'default'}
+  >
+    {status === 'queued'
+      ? 'Waiting'
+      : status === 'running'
+        ? 'Running'
+        : status === 'succeeded'
+          ? 'Done'
+          : 'Failed'}
   </Badge>
 )
 
@@ -70,7 +78,9 @@ export const PlatformBackups = () => {
   if (isError) return <AlertError error={error} subject="Failed to retrieve backups" />
 
   const busy = data.runs.some((r) => r.status === 'queued' || r.status === 'running')
-  const lastBackup = data.runs.find((r) => r.kind !== 'restore' && (r.status === 'succeeded' || r.status === 'failed'))
+  const lastBackup = data.runs.find(
+    (r) => r.kind !== 'restore' && (r.status === 'succeeded' || r.status === 'failed')
+  )
 
   return (
     <div className="flex flex-col gap-y-6">
@@ -83,25 +93,34 @@ export const PlatformBackups = () => {
       ) : (
         <>
           {data.config_error && (
-            <Admonition type="warning" title="The backup configuration has a problem" description={data.config_error} />
+            <Admonition
+              type="warning"
+              title="The backup configuration has a problem"
+              description={data.config_error}
+            />
           )}
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-md border p-4">
             <div className="flex flex-col gap-1 text-sm">
               {data.enabled ? (
                 <p className="text-foreground">
-                  Every day at {data.schedule} UTC to <span className="font-mono">{data.destination}</span>
+                  Every day at {data.schedule} UTC to{' '}
+                  <span className="font-mono">{data.destination}</span>
                 </p>
               ) : (
                 <p className="text-foreground">Nightly backups are switched off for this project</p>
               )}
               {data.keep && (
                 <p className="text-foreground-light">
-                  Keeps {data.keep.daily} daily, {data.keep.weekly} weekly and {data.keep.monthly} monthly
-                  backups. Encrypted before they leave the server.
+                  Keeps {data.keep.daily} daily, {data.keep.weekly} weekly and {data.keep.monthly}{' '}
+                  monthly backups. Encrypted before they leave the server.
                 </p>
               )}
               {lastBackup && (
-                <p className={lastBackup.status === 'failed' ? 'text-destructive' : 'text-foreground-light'}>
+                <p
+                  className={
+                    lastBackup.status === 'failed' ? 'text-destructive' : 'text-foreground-light'
+                  }
+                >
                   {lastBackup.status === 'failed'
                     ? `Last backup failed (${formatTime(lastBackup.finished_at)}): ${lastBackup.error}`
                     : `Last backup: ${formatTime(lastBackup.finished_at)}`}
@@ -140,20 +159,18 @@ export const PlatformBackups = () => {
               <div className="flex flex-col gap-1 text-sm">
                 {data.pitr.earliest ? (
                   <p className="text-foreground">
-                    Restore the database as it was at any moment from {formatTime(data.pitr.earliest)}{' '}
-                    to {data.pitr.failing ? formatTime(data.pitr.latest) : 'now'}
+                    {`Restore the database as it was at any moment from ${formatTime(data.pitr.earliest)} to ${data.pitr.failing ? formatTime(data.pitr.latest) : 'now'}`}
                   </p>
                 ) : (
                   <p className="text-foreground">The first base backup is on its way</p>
                 )}
                 <p className="text-foreground-light">
-                  Changes are archived within a minute; {data.pitr.backups.length} daily base backup
-                  {data.pitr.backups.length === 1 ? '' : 's'} kept.
+                  {`Changes are archived within a minute; ${data.pitr.backups.length} daily base backup${data.pitr.backups.length === 1 ? '' : 's'} kept.`}
                 </p>
                 {data.pitr.failing && (
                   <p className="text-destructive">
-                    Archiving fails; changes after {formatTime(data.pitr.last_archived_at)} cannot be
-                    restored yet.
+                    Archiving fails; changes after {formatTime(data.pitr.last_archived_at)} cannot
+                    be restored yet.
                   </p>
                 )}
                 {data.pitr.last_error && <p className="text-destructive">{data.pitr.last_error}</p>}
@@ -182,13 +199,21 @@ export const PlatformBackups = () => {
                     ? 'Point-in-time restore'
                     : RUN_LABEL[run.kind]}
                 </span>
-                <span className="text-foreground-light">{formatTime(run.started_at ?? run.created_at)}</span>
+                <span className="text-foreground-light">
+                  {formatTime(run.started_at ?? run.created_at)}
+                </span>
                 {run.kind === 'restore' && run.target_ref && (
-                  <Link className="text-brand hover:underline" href={`/project/${run.target_ref}`}>
+                  <Link
+                    className="text-brand hover:underline"
+                    to="/project/$ref"
+                    params={{ ref: run.target_ref }}
+                  >
                     New project {run.target_ref}
                   </Link>
                 )}
-                {run.status === 'failed' && run.error && <span className="text-destructive">{run.error}</span>}
+                {run.status === 'failed' && run.error && (
+                  <span className="text-destructive">{run.error}</span>
+                )}
                 {run.warnings && (
                   <span className="text-warning" title={run.warnings}>
                     Finished with {run.warnings.split('\n').length} warning(s)
@@ -204,7 +229,11 @@ export const PlatformBackups = () => {
         <section className="flex flex-col gap-2">
           <h3 className="text-sm text-foreground">Backups</h3>
           {data.snapshots_error ? (
-            <Admonition type="warning" title="Could not list the backups" description={data.snapshots_error} />
+            <Admonition
+              type="warning"
+              title="Could not list the backups"
+              description={data.snapshots_error}
+            />
           ) : data.snapshots.length === 0 ? (
             <p className="text-sm text-foreground-light">No backups yet.</p>
           ) : (
@@ -257,7 +286,9 @@ const PointInTimeDialog = ({
   const [at, setAt] = useState(() =>
     toLocalInput(new Date(Math.max(earliest.getTime(), latest.getTime() - 10 * 60_000)))
   )
-  const [name, setName] = useState(`${projectName} (at ${at.slice(0, 16).replace('T', ' ')})`.slice(0, 64))
+  const [name, setName] = useState(
+    `${projectName} (at ${at.slice(0, 16).replace('T', ' ')})`.slice(0, 64)
+  )
   // The input's value is local time; the backup service takes UTC.
   const moment = new Date(at)
   const upper = pitr.failing && pitr.latest ? new Date(pitr.latest).getTime() : Date.now()
@@ -279,7 +310,9 @@ const PointInTimeDialog = ({
           { targetTime: moment.toISOString(), name: name.trim() },
           {
             onSuccess: () => {
-              toast.success('Restoring into a new project. It shows up in the project list in a few minutes.')
+              toast.success(
+                'Restoring into a new project. It shows up in the project list in a few minutes.'
+              )
               onClose()
             },
             onError: (e) => toast.error(`Could not start the restore: ${e.message}`),
@@ -305,7 +338,8 @@ const PointInTimeDialog = ({
           />
           {!valid && (
             <span className="text-destructive">
-              Choose a moment from {formatTime(earliest.toISOString())} to {formatTime(latest.toISOString())}
+              Choose a moment from {formatTime(earliest.toISOString())} to{' '}
+              {formatTime(latest.toISOString())}
             </span>
           )}
         </label>
@@ -329,7 +363,9 @@ const RestoreDialog = ({
 }) => {
   const { data: project } = useSelectedProjectQuery()
   const { mutate: restore, isPending } = usePlatformBackupRestoreMutation(project?.ref)
-  const [name, setName] = useState(`${projectName} (restored ${snapshot.time.slice(0, 10)})`.slice(0, 64))
+  const [name, setName] = useState(
+    `${projectName} (restored ${snapshot.time.slice(0, 10)})`.slice(0, 64)
+  )
 
   return (
     <ConfirmationModal
@@ -347,7 +383,9 @@ const RestoreDialog = ({
           { snapshotId: snapshot.id, name: name.trim() },
           {
             onSuccess: () => {
-              toast.success('Restoring into a new project. It shows up in the project list in a few minutes.')
+              toast.success(
+                'Restoring into a new project. It shows up in the project list in a few minutes.'
+              )
               onClose()
             },
             onError: (e) => toast.error(`Could not start the restore: ${e.message}`),
@@ -358,8 +396,8 @@ const RestoreDialog = ({
       <div className="flex flex-col gap-3 text-sm">
         <p className="text-foreground-light">
           A new project gets the database, users, Storage files and settings of {projectName} as of{' '}
-          {formatTime(snapshot.time)}. {projectName} itself is not changed. The new project has its own
-          address and API keys; users sign in again there.
+          {formatTime(snapshot.time)}. {projectName} itself is not changed. The new project has its
+          own address and API keys; users sign in again there.
         </p>
         <label className="flex flex-col gap-1">
           <span className="text-foreground">Name of the new project</span>

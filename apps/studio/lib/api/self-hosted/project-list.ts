@@ -1,5 +1,3 @@
-import type { NextApiRequest } from 'next'
-
 import {
   DEFAULT_PROJECT_REF,
   hasDefaultStack,
@@ -18,6 +16,9 @@ import { DEFAULT_PROJECT } from '@/lib/constants/api'
 export const DEFAULT_ORG_SLUG = 'default-org-slug'
 
 const DEFAULT_LIMIT = 100
+
+/** A request's query, as `getSearchParamsRecord` (`lib/api/apiHelpers.ts`) collects it. */
+type Query = Partial<Record<string, string | string[]>>
 
 /** A project in the shape of `DEFAULT_PROJECT`, which every self-hosted project route starts from. */
 export type PlatformProject = typeof DEFAULT_PROJECT
@@ -61,12 +62,13 @@ const SORTS: Record<string, (a: PlatformProject, b: PlatformProject) => number> 
 }
 
 /**
- * The page the query asks for: `search` (name or ref, any case), `statuses` (comma-separated),
- * `sort` (`name_asc` unless given), `limit` and `offset`.
+ * The page the query asks for: `search` (name or ref, any case), `statuses` and `refs`
+ * (comma-separated), `sort` (`name_asc` unless given), `limit` and `offset`.
  */
-export async function paginatedProjects(query: NextApiRequest['query']) {
+export async function paginatedProjects(query: Query) {
   const search = queryString(query.search)?.toLowerCase()
   const statuses = queryString(query.statuses)?.split(',').filter(Boolean)
+  const refs = queryString(query.refs)?.split(',').filter(Boolean)
   const sort = SORTS[queryString(query.sort) ?? ''] ?? SORTS.name_asc
   const limit = queryNumber(query.limit, DEFAULT_LIMIT)
   const offset = queryNumber(query.offset, 0)
@@ -79,6 +81,7 @@ export async function paginatedProjects(query: NextApiRequest['query']) {
         project.ref.toLowerCase().includes(search)
     )
     .filter((project) => !statuses?.length || statuses.includes(project.status))
+    .filter((project) => !refs?.length || refs.includes(project.ref))
     .sort(sort)
 
   return {
@@ -88,7 +91,7 @@ export async function paginatedProjects(query: NextApiRequest['query']) {
 }
 
 /** A page of `GET /platform/projects` with `Version: 2` (`ListProjectsPaginatedResponse`). */
-export async function listProjectsResponse(query: NextApiRequest['query']) {
+export async function listProjectsResponse(query: Query) {
   const { pagination, projects } = await paginatedProjects(query)
   return {
     pagination,
@@ -104,7 +107,7 @@ export async function listProjectsResponse(query: NextApiRequest['query']) {
 }
 
 /** A page of `GET /platform/organizations/{slug}/projects` (`OrganizationProjectsResponse`). */
-export async function organizationProjectsResponse(query: NextApiRequest['query']) {
+export async function organizationProjectsResponse(query: Query) {
   const { pagination, projects } = await paginatedProjects(query)
   return {
     pagination,

@@ -1,4 +1,4 @@
-export const DEFAULT_SECTION_ORDER = ['connect', 'usage', 'advisor', 'custom-report']
+export const DEFAULT_SECTION_ORDER = ['connect', 'usage', 'issues', 'custom-report']
 
 /**
  * Reconciles a stored section order with the canonical list.
@@ -6,10 +6,16 @@ export const DEFAULT_SECTION_ORDER = ['connect', 'usage', 'advisor', 'custom-rep
  * sections at their default-relative position.
  */
 export function mergeSectionOrder(stored: string[]): string[] {
-  const known = stored.filter((id) => DEFAULT_SECTION_ORDER.includes(id))
+  const renamed = stored.map((id) => (id === 'advisor' ? 'issues' : id))
+  const known = [...new Set(renamed.filter((id) => DEFAULT_SECTION_ORDER.includes(id)))]
   const missing = DEFAULT_SECTION_ORDER.filter((id) => !known.includes(id))
 
-  if (missing.length === 0 && known.length === stored.length) return stored
+  if (
+    missing.length === 0 &&
+    known.length === stored.length &&
+    known.every((id, index) => id === stored[index])
+  )
+    return stored
 
   const merged = [...known]
   for (const id of missing) {
@@ -31,9 +37,16 @@ export function isHomeSectionVisible(
   {
     isPlatform,
     isExplorerEnabled,
+    isIssuesInboxEnabled,
     showConnectSection,
-  }: { isPlatform: boolean; isExplorerEnabled: boolean; showConnectSection: boolean }
+  }: {
+    isPlatform: boolean
+    isExplorerEnabled: boolean
+    isIssuesInboxEnabled: boolean
+    showConnectSection: boolean
+  }
 ): boolean {
+  if (id === 'issues') return isIssuesInboxEnabled
   if (id === 'connect') return showConnectSection
   if (id === 'usage') return isPlatform
   // Under the Explorer preview this slot holds Notebooks, which self-hosted keeps too

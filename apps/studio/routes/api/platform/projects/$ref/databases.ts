@@ -1,10 +1,33 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { toWebHandler } from '@/compat/next/api'
-import nextHandler from '@/pages/api/platform/projects/[ref]/databases'
-
-const handler = toWebHandler(nextHandler)
+import { createApiHandlers } from '@/lib/api/apiWrapper'
+import { POSTGRES_PORT } from '@/lib/api/self-hosted/constants'
+import { applyProjectDatabase } from '@/lib/api/self-hosted/multi-project'
+import { isMultiProject } from '@/lib/api/self-hosted/project-context'
+import { PROJECT_DB_HOST, PROJECT_REST_URL } from '@/lib/constants/api'
 
 export const Route = createFileRoute('/api/platform/projects/$ref/databases')({
-  server: { handlers: { GET: handler } },
+  server: {
+    handlers: createApiHandlers({
+      GET: () => {
+        const database = {
+          cloud_provider: 'localhost',
+          connectionString: '',
+          connection_string_read_only: '',
+          db_host: PROJECT_DB_HOST,
+          db_name: 'postgres',
+          db_port: POSTGRES_PORT,
+          db_user: 'postgres',
+          identifier: 'default',
+          inserted_at: '',
+          region: 'local',
+          restUrl: PROJECT_REST_URL,
+          size: '',
+          status: 'ACTIVE_HEALTHY',
+        }
+        if (isMultiProject()) applyProjectDatabase(database) // Fork: per-project Connect strings
+        return Response.json([database])
+      },
+    }),
+  },
 })

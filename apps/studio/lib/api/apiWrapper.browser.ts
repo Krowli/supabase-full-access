@@ -1,4 +1,4 @@
-import { StudioError } from '@/lib/errors/studio-errors'
+import { isStudioError } from '@/lib/errors/studio-errors'
 import type { ResponseFailure } from '@/types'
 
 // Fork: lives apart from apiWrapper.ts, which pulls in the server-only project resolver
@@ -8,7 +8,7 @@ export function isResponseOk<T>(response: T | ResponseFailure | undefined): resp
     return false
   }
 
-  if (response instanceof StudioError) {
+  if (isStudioError(response)) {
     return false
   }
 

@@ -16,7 +16,7 @@ describe('api/self-hosted/auth-config/mapping', () => {
     it('manages every platform key except the computed ones', () => {
       for (const key of COMPUTED_KEYS) expect(MANAGED_KEYS.has(key)).toBe(false)
 
-      expect(MANAGED_KEYS.size).toBe(240)
+      expect(MANAGED_KEYS.size).toBe(241)
       expect(MANAGED_KEYS.has('SITE_URL')).toBe(true)
       // Writable but never returned, so it exists only in the update body.
       expect(MANAGED_KEYS.has('EXTERNAL_X_ENABLED')).toBe(true)
@@ -89,6 +89,18 @@ describe('api/self-hosted/auth-config/mapping', () => {
       expect(env({ REFRESH_TOKEN_ROTATION_ENABLED: false })).toEqual({
         GOTRUE_SECURITY_REFRESH_TOKEN_ROTATION_ENABLED: 'false',
       })
+    })
+
+    it('negates the magic-link switch, which GoTrue spells as enabled', () => {
+      // GoTrue's field is `External.Email.MagicLinkEnabled`. Writing the platform's
+      // `..._DISABLED` as-is would be a line GoTrue ignores, leaving magic links on.
+      expect(env({ EXTERNAL_EMAIL_MAGIC_LINK_DISABLED: true })).toEqual({
+        GOTRUE_EXTERNAL_EMAIL_MAGIC_LINK_ENABLED: 'false',
+      })
+      expect(env({ EXTERNAL_EMAIL_MAGIC_LINK_DISABLED: false })).toEqual({
+        GOTRUE_EXTERNAL_EMAIL_MAGIC_LINK_ENABLED: 'true',
+      })
+      expect(env({ EXTERNAL_EMAIL_MAGIC_LINK_DISABLED: 'yes' })).toEqual({})
     })
   })
 

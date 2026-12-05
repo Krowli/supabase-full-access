@@ -1,3 +1,4 @@
+import { type SupabasePlatform } from '@supabase/mcp-server-supabase'
 import {
   ApiKey,
   ApiKeyType,
@@ -18,7 +19,7 @@ import { applyAndTrackMigrations, listMigrationVersions } from './migrations'
 import { executeQuery } from './query'
 import { getExposedSchemas } from './service-config/postgrest'
 import { getProjectSettings } from './settings'
-import { StudioError } from '@/lib/errors/studio-errors'
+import { isStudioError } from '@/lib/errors/studio-errors'
 
 export type GetDatabaseOperationsOptions = {
   headers?: HeadersInit
@@ -103,10 +104,10 @@ export function getDevelopmentOperations({
       ]
       return publishableKeysArray
     },
-    async generateTypescriptTypes(_projectRef) {
-      const response = await generateTypescriptTypes({ headers })
+    async generateTypescriptTypes(_projectRef, options) {
+      const response = await generateTypescriptTypes({ headers, schemas: options?.schemas })
 
-      if (response instanceof StudioError) {
+      if (isStudioError(response)) {
         throw response
       }
 
@@ -186,5 +187,22 @@ export function getDebuggingOperations({
 
       return data.filter((lint) => lint.categories.includes('PERFORMANCE'))
     },
+  }
+}
+
+export type GetSelfHostedPlatformOptions = {
+  headers?: HeadersInit
+}
+
+// Self-hosted Studio has no notebooks. Without `notebooks` the MCP server registers no notebook tools.
+// https://github.com/supabase/mcp/blob/8af504280d5689537c481924f8a11222ae0ceaeb/packages/mcp-server-supabase/src/server.ts#L374
+// Fork: no `feedback` either. Its tools post what an agent writes to Supabase's cloud (FORK.md).
+export function getSelfHostedPlatform({
+  headers,
+}: GetSelfHostedPlatformOptions): Omit<SupabasePlatform, 'notebooks' | 'feedback'> {
+  return {
+    database: getDatabaseOperations({ headers }),
+    development: getDevelopmentOperations({ headers }),
+    debugging: getDebuggingOperations({ headers }),
   }
 }

@@ -72,6 +72,17 @@ const ENV_NAME_EXCEPTIONS: ReadonlyMap<string, string> = new Map([
 ])
 
 /**
+ * Platform booleans that say the opposite of their GoTrue field, so the value is negated on the
+ * way out. The platform asks whether magic links are disabled; GoTrue's
+ * `.External.Email.MagicLinkEnabled` (`internal/conf/configuration.go:108` at v2.196.0, the image
+ * the fork deploys) asks whether they are enabled, and refuses `/magiclink` and email `/otp` with
+ * "Login with magic link is disabled" when it is false (`internal/api/magic_link.go:50`).
+ */
+const NEGATED_BOOLEAN_KEYS: ReadonlyMap<string, string> = new Map([
+  ['EXTERNAL_EMAIL_MAGIC_LINK_DISABLED', 'GOTRUE_EXTERNAL_EMAIL_MAGIC_LINK_ENABLED'],
+])
+
+/**
  * Managed keys whose GoTrue field is `string` or has `[]string` as its underlying type — the only
  * fields where `KEY=""` is a legal value. Anything else parses `""` as a malformed int, bool,
  * float or duration and fails the whole config reload, taking every other setting in the file with
@@ -348,6 +359,12 @@ export function toEnv(
     const provider = value === true ? oauthProviderOf(key) : undefined
     if (provider !== undefined && ctx.apiExternalUrl !== '') {
       env[`GOTRUE_EXTERNAL_${provider}_REDIRECT_URI`] = `${ctx.apiExternalUrl}/auth/v1/callback`
+    }
+
+    const negated = NEGATED_BOOLEAN_KEYS.get(key)
+    if (negated !== undefined) {
+      if (typeof value === 'boolean') env[negated] = value ? 'false' : 'true'
+      continue
     }
 
     const name = ENV_NAME_EXCEPTIONS.get(key) ?? `GOTRUE_${key}`

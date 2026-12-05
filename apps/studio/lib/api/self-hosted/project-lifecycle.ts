@@ -1,5 +1,3 @@
-import type { NextApiRequest, NextApiResponse } from 'next'
-
 import {
   ControlPlaneError,
   createControlPlaneProject,
@@ -33,60 +31,61 @@ import { DEFAULT_ORG_SLUG } from './project-list'
 const NO_CONTROL_PLANE =
   'Studio can create, retry and delete projects only with the control plane as its registry (STUDIO_PROJECT_REGISTRY_URL)'
 
-const fail = (res: NextApiResponse, status: number, message: string): void =>
-  res.status(status).json({ message })
+const fail = (status: number, message: string): Response => Response.json({ message }, { status })
 
 async function withControlPlane(
-  res: NextApiResponse,
-  fn: (config: ControlPlaneConfig) => Promise<void>
-): Promise<void> {
+  fn: (config: ControlPlaneConfig) => Promise<Response>
+): Promise<Response> {
   const config = controlPlaneConfig()
-  if (!config) return fail(res, 501, NO_CONTROL_PLANE)
+  if (!config) return fail(501, NO_CONTROL_PLANE)
   try {
     return await fn(config)
   } catch (error) {
-    if (error instanceof ControlPlaneError) return fail(res, error.status, error.message)
+    if (error instanceof ControlPlaneError) return fail(error.status, error.message)
     throw error
   }
 }
 
 /** `POST /platform/projects`. Only `name` is used: the control plane picks the ref and generates every secret, the database password included. */
-export function handleCreateProject(req: NextApiRequest, res: NextApiResponse) {
-  return withControlPlane(res, async (config) => {
-    const name = typeof req.body?.name === 'string' ? req.body.name.trim() : ''
-    if (!name || name.length > 64) return fail(res, 400, 'name is required (1-64 chars)')
+export function handleCreateProject(body: { name?: unknown } | null) {
+  return withControlPlane(async (config) => {
+    const name = typeof body?.name === 'string' ? body.name.trim() : ''
+    if (!name || name.length > 64) return fail(400, 'name is required (1-64 chars)')
 
     const project = await createControlPlaneProject(config, name)
     invalidateProjectRegistry()
 
     // `CreateProjectResponse`. The dashboard reads only `ref`, to open the new project. It has no
     // numeric id or keys yet: the list numbers projects itself, and the keys are read per request.
-    return res.status(201).json({
-      id: 0,
-      ref: project.ref,
-      name: project.name,
-      status: platformStatus(project.status),
-      organization_id: 1,
-      organization_slug: DEFAULT_ORG_SLUG,
-      cloud_provider: 'localhost',
-      region: 'local',
-      endpoint: project.endpoint,
-      anon_key: '',
-      service_key: '',
-      inserted_at: project.created_at ?? null,
-      is_branch_enabled: false,
-      is_physical_backups_enabled: null,
-      preview_branch_refs: [],
-      subscription_id: null,
-    })
+    return Response.json(
+      {
+        id: 0,
+        ref: project.ref,
+        name: project.name,
+        status: platformStatus(project.status),
+        organization_id: 1,
+        organization_slug: DEFAULT_ORG_SLUG,
+        cloud_provider: 'localhost',
+        region: 'local',
+        endpoint: project.endpoint,
+        anon_key: '',
+        service_key: '',
+        inserted_at: project.created_at ?? null,
+        is_branch_enabled: false,
+        is_physical_backups_enabled: null,
+        preview_branch_refs: [],
+        subscription_id: null,
+      },
+      { status: 201 }
+    )
   })
 }
 
-/** `POST /platform/projects/{ref}/retry`, run as the project (`apiWrapper` has answered 404 for an unknown ref). */
-export function handleRetryProject(_req: NextApiRequest, res: NextApiResponse) {
-  return withControlPlane(res, async (config) => {
+/** `POST /platform/projects/{ref}/retry`, run as the project (`createApiHandlers` has answered 404 for an unknown ref). */
+export function handleRetryProject() {
+  return withControlPlane(async (config) => {
     const ref = currentProjectRef()
-    if (ref === DEFAULT_PROJECT_REF) return fail(res, 400, 'Project default is not provisioned')
+    if (ref === DEFAULT_PROJECT_REF) return fail(400, 'Project default is not provisioned')
 
     const project = await retryControlPlaneProject(config, ref)
     invalidateProjectRegistry()
@@ -94,19 +93,19 @@ export function handleRetryProject(_req: NextApiRequest, res: NextApiResponse) {
     // The control plane re-runs provisioning of any project that is not running, and its answer
     // can still carry the old status, so a retried project is reported as coming up.
     const status = project.status === 'ACTIVE_HEALTHY' ? 'ACTIVE_HEALTHY' : 'COMING_UP'
-    return res.status(202).json({ ref, status })
+    return Response.json({ ref, status }, { status: 202 })
   })
 }
 
 /** `DELETE /platform/projects/{ref}`, run as the project. Answers `RemoveProjectResponse`. */
-export function handleDeleteProject(_req: NextApiRequest, res: NextApiResponse) {
-  return withControlPlane(res, async (config) => {
+export function handleDeleteProject() {
+  return withControlPlane(async (config) => {
     const ref = currentProjectRef()
-    if (ref === DEFAULT_PROJECT_REF) return fail(res, 400, 'Project default cannot be deleted')
+    if (ref === DEFAULT_PROJECT_REF) return fail(400, 'Project default cannot be deleted')
 
     const name = currentProjectName() ?? ref
     await deleteControlPlaneProject(config, ref)
     invalidateProjectRegistry()
-    return res.status(200).json({ id: 0, ref, name })
+    return Response.json({ id: 0, ref, name })
   })
 }

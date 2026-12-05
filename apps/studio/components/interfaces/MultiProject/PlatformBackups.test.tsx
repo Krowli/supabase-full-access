@@ -14,7 +14,9 @@ import { mswServer } from '@/tests/lib/msw'
 const REF = 'shopshopshopshopshop'
 
 vi.mock('@/hooks/misc/useSelectedProject', () => ({
-  useSelectedProjectQuery: () => ({ data: { ref: 'shopshopshopshopshop', name: 'Shop', status: 'ACTIVE_HEALTHY' } }),
+  useSelectedProjectQuery: () => ({
+    data: { ref: 'shopshopshopshopshop', name: 'Shop', status: 'ACTIVE_HEALTHY' },
+  }),
 }))
 
 const VIEW = {
@@ -54,7 +56,13 @@ const PITR = {
   last_archived_at: new Date(Date.now() - 60_000).toISOString(),
   earliest: new Date(Date.now() - 2 * 60 * 60_000).toISOString(),
   latest: new Date().toISOString(),
-  backups: [{ name: 'base_000000010000000000000003', finish_time: new Date(Date.now() - 2 * 60 * 60_000).toISOString(), compressed_size: 2077006 }],
+  backups: [
+    {
+      name: 'base_000000010000000000000003',
+      finish_time: new Date(Date.now() - 2 * 60 * 60_000).toISOString(),
+      compressed_size: 2077006,
+    },
+  ],
   last_error: null,
   checked_at: new Date().toISOString(),
 }
@@ -73,11 +81,20 @@ beforeEach(() => {
     http.get(`${API_URL}/platform/projects/:ref/backups`, () => HttpResponse.json(VIEW)),
     http.post(`${API_URL}/platform/projects/:ref/backups`, ({ params }) => {
       posts.push({ path: `/platform/projects/${params.ref}/backups`, body: null })
-      return HttpResponse.json({ ...VIEW.runs[0], id: 2, kind: 'manual', status: 'queued' }, { status: 202 })
+      return HttpResponse.json(
+        { ...VIEW.runs[0], id: 2, kind: 'manual', status: 'queued' },
+        { status: 202 }
+      )
     }),
     http.post(`${API_URL}/platform/projects/:ref/backups/restore`, async ({ params, request }) => {
-      posts.push({ path: `/platform/projects/${params.ref}/backups/restore`, body: await request.json() })
-      return HttpResponse.json({ ...VIEW.runs[0], id: 3, kind: 'restore', status: 'queued' }, { status: 202 })
+      posts.push({
+        path: `/platform/projects/${params.ref}/backups/restore`,
+        body: await request.json(),
+      })
+      return HttpResponse.json(
+        { ...VIEW.runs[0], id: 3, kind: 'restore', status: 'queued' },
+        { status: 202 }
+      )
     })
   )
 })
@@ -95,7 +112,9 @@ describe('PlatformBackups', () => {
   it('starts a backup now', async () => {
     customRender(<PlatformBackups />)
     fireEvent.click(await screen.findByRole('button', { name: 'Back up now' }))
-    await waitFor(() => expect(posts.map((p) => p.path)).toEqual([`/platform/projects/${REF}/backups`]))
+    await waitFor(() =>
+      expect(posts.map((p) => p.path)).toEqual([`/platform/projects/${REF}/backups`])
+    )
   })
 
   it('restores a backup into a new project with the name given', async () => {
@@ -123,7 +142,17 @@ describe('PlatformBackups', () => {
   it('says point-in-time recovery waits for the database restart', async () => {
     mswServer.use(
       http.get(`${API_URL}/platform/projects/:ref/backups`, () =>
-        HttpResponse.json({ ...VIEW, pitr: { ...PITR, archive_mode: 'off', waiting_for_restart: true, earliest: null, latest: null, backups: [] } })
+        HttpResponse.json({
+          ...VIEW,
+          pitr: {
+            ...PITR,
+            archive_mode: 'off',
+            waiting_for_restart: true,
+            earliest: null,
+            latest: null,
+            backups: [],
+          },
+        })
       )
     )
     customRender(<PlatformBackups />)
@@ -132,15 +161,25 @@ describe('PlatformBackups', () => {
   })
 
   it('restores the database as it was at a chosen moment into a new project', async () => {
-    mswServer.use(http.get(`${API_URL}/platform/projects/:ref/backups`, () => HttpResponse.json({ ...VIEW, pitr: PITR })))
+    mswServer.use(
+      http.get(`${API_URL}/platform/projects/:ref/backups`, () =>
+        HttpResponse.json({ ...VIEW, pitr: PITR })
+      )
+    )
     customRender(<PlatformBackups />)
-    expect(await screen.findByText(/Restore the database as it was at any moment from/)).toBeInTheDocument()
+    expect(
+      await screen.findByText(/Restore the database as it was at any moment from/)
+    ).toBeInTheDocument()
     expect(screen.getByText(/1 daily base backup kept/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Restore to a point in time' }))
     const moment = new Date(Date.now() - 30 * 60_000)
     moment.setMilliseconds(0)
-    fireEvent.change(await screen.findByLabelText('Moment (your local time)'), { target: { value: localInput(moment) } })
-    fireEvent.change(screen.getByLabelText('Name of the new project'), { target: { value: 'Shop at half past' } })
+    fireEvent.change(await screen.findByLabelText('Moment (your local time)'), {
+      target: { value: localInput(moment) },
+    })
+    fireEvent.change(screen.getByLabelText('Name of the new project'), {
+      target: { value: 'Shop at half past' },
+    })
     fireEvent.click(screen.getByRole('button', { name: 'Create project and restore' }))
     await waitFor(() =>
       expect(posts).toEqual([
@@ -153,7 +192,11 @@ describe('PlatformBackups', () => {
   })
 
   it('refuses a moment before the first base backup', async () => {
-    mswServer.use(http.get(`${API_URL}/platform/projects/:ref/backups`, () => HttpResponse.json({ ...VIEW, pitr: PITR })))
+    mswServer.use(
+      http.get(`${API_URL}/platform/projects/:ref/backups`, () =>
+        HttpResponse.json({ ...VIEW, pitr: PITR })
+      )
+    )
     customRender(<PlatformBackups />)
     fireEvent.click(await screen.findByRole('button', { name: 'Restore to a point in time' }))
     fireEvent.change(await screen.findByLabelText('Moment (your local time)'), {

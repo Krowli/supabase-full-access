@@ -1,4 +1,4 @@
-import { useRouter } from 'next/router'
+import { useNavigate } from '@tanstack/react-router'
 import { toast } from 'sonner'
 
 import { TextConfirmModal } from '@/components/ui/TextConfirmModalWrapper'
@@ -20,7 +20,7 @@ export const MultiProjectDeleteDialog = ({
   visible: boolean
   onClose: () => void
 }) => {
-  const router = useRouter()
+  const navigate = useNavigate()
   const { data: project } = useSelectedProjectQuery()
   const { data: organization } = useSelectedOrganizationQuery()
 
@@ -38,7 +38,7 @@ export const MultiProjectDeleteDialog = ({
   const { mutate: deleteProject, isPending } = useProjectDeleteMutation({
     onSuccess: () => {
       toast.success(`Successfully deleted ${project?.name}`)
-      router.push('/project/default')
+      navigate({ to: '/project/$ref', params: { ref: 'default' } })
     },
   })
 

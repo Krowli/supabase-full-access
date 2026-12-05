@@ -2,11 +2,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { fetchGet, fetchPost } from '@/data/fetchers'
 import { API_URL } from '@/lib/constants'
-import { StudioError } from '@/lib/errors/studio-errors'
+import { isStudioError, type StudioError } from '@/lib/errors/studio-errors'
 
 /**
  * Fork: the platform's backups of one project (deploy/platform/SPEC.md §19). The routes are the
- * fork's own (`pages/api/platform/projects/[ref]/backups`), so they are not in the platform API types.
+ * fork's own (`routes/api/platform/projects/$ref/backups`), so they are not in the platform API types.
  */
 
 export type PlatformBackupRun = {
@@ -71,7 +71,7 @@ export async function getPlatformBackups(projectRef: string, signal?: AbortSigna
       abortSignal: signal,
     }
   )
-  if (response instanceof StudioError) throw response
+  if (isStudioError(response)) throw response
   return response
 }
 
@@ -95,7 +95,7 @@ export const usePlatformBackupRunMutation = (projectRef?: string) => {
         `${API_URL}/platform/projects/${projectRef}/backups`,
         {}
       )
-      if (response instanceof StudioError) throw response
+      if (isStudioError(response)) throw response
       return response
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: platformBackupsKey(projectRef) }),
@@ -116,7 +116,7 @@ export const usePlatformBackupRestoreMutation = (projectRef?: string) => {
           ? { snapshot_id: variables.snapshotId, name: variables.name }
           : { target_time: variables.targetTime, name: variables.name }
       )
-      if (response instanceof StudioError) throw response
+      if (isStudioError(response)) throw response
       return response
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: platformBackupsKey(projectRef) }),

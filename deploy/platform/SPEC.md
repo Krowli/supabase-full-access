@@ -10,6 +10,11 @@ Provisioning goes through the Coolify API. The daily upstream sync must keep mer
 Conventions:
 
 - Every `path:line` is relative to the repo root and was read for this spec.
+- Studio paths under `pages/` predate the 2026-12 upstream sync, which removed Next.js. The API
+  handlers now live under `apps/studio/routes/api/` (`[ref]` → `$ref`; the auth senders' and storage
+  sign routes' fork edits sit in `lib/api/self-hosted/{auth-senders,storage}.ts`), the pages under
+  `apps/studio/routes/`, and upstream deleted the pg-meta GET proxies and the props routes.
+  `apps/studio/lib/api/self-hosted/project-env-guard.test.ts` pins the current files.
 - **[assumption]** marks behaviour of a service or of Coolify that is not visible in this repo
   and must be checked before building on it.
 - `studio/` is short for `apps/studio/`.

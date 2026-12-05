@@ -21,7 +21,7 @@ import { describe, expect, it } from 'vitest'
  */
 
 const STUDIO = resolve(__dirname, '../../..')
-const CLIENT_ROOTS = ['pages', 'components', 'hooks', 'data', 'state', 'lib/constants']
+const CLIENT_ROOTS = ['routes', 'components', 'hooks', 'data', 'state', 'lib/constants']
 const SERVER_ONLY = [
   /^lib\/api\/self-hosted\//,
   /^lib\/api\/self-hosted-admin\.ts$/,
@@ -102,7 +102,9 @@ function resolveLocal(from: string, specifier: string): string | undefined {
 
 describe('client import guard', () => {
   it('reaches no server-only module or Node builtin from client code', () => {
-    const roots = CLIENT_ROOTS.flatMap(listSources).filter((file) => !file.startsWith('pages/api/'))
+    const roots = CLIENT_ROOTS.flatMap(listSources).filter(
+      (file) => !file.startsWith('routes/api/')
+    )
     const importedBy = new Map<string, string | null>(roots.map((file) => [file, null]))
     const queue = [...roots]
     const violations: string[] = []

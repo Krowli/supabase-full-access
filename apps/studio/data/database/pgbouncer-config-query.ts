@@ -37,7 +37,7 @@ export const usePgbouncerConfigQuery = <TData = PgbouncerConfigData>(
     queryKey: databaseKeys.pgbouncerConfig(projectRef),
     queryFn: ({ signal }) => getPgbouncerConfig({ projectRef }, signal),
     // No `IS_PLATFORM` gate: self-hosted this endpoint is served by
-    // `pages/api/platform/projects/[ref]/config/pgbouncer.ts`, which reads and writes the Supavisor
+    // `routes/api/platform/projects/$ref/config/pgbouncer.ts`, which reads and writes the Supavisor
     // tenant over its admin API.
     enabled: enabled && typeof projectRef !== 'undefined',
     ...options,

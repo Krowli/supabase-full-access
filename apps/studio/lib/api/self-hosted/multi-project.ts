@@ -1,7 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import crypto from 'crypto-js'
 
-import { ENCRYPTION_KEY } from './constants'
 import {
   currentProjectInsertedAt,
   currentProjectName,
@@ -9,7 +7,6 @@ import {
   currentProjectStatus,
   DEFAULT_PROJECT_REF,
   hasDefaultStack,
-  isMultiProject,
   projectEnv,
   projectJwtSecret,
   projectPostgres,
@@ -99,7 +96,7 @@ export function applyProjectSettings(settings: ProjectSettingsFields): void {
 }
 
 /**
- * Rewrites `pages/api/platform/projects/[ref]/index.ts`'s project detail for this request's
+ * Rewrites `routes/api/platform/projects/$ref/index.ts`'s project detail for this request's
  * project. The dashboard reads the ref for every later call from this response rather than from
  * the URL, so a detail that always says `default` would send project B's pages to project A.
  */
@@ -123,7 +120,7 @@ export function applyProjectDetail(detail: {
 }
 
 /**
- * Rewrites `pages/api/platform/projects/[ref]/databases.ts`'s one database for this request's
+ * Rewrites `routes/api/platform/projects/$ref/databases.ts`'s one database for this request's
  * project. The Connect sheet picks the primary database as the one whose `identifier` is the ref.
  */
 export function applyProjectDatabase(database: {
@@ -138,53 +135,4 @@ export function applyProjectDatabase(database: {
   database.db_host = dbHost
   database.db_port = projectPostgres().port
   database.restUrl = restUrl
-}
-
-type ProjectPropsService = { app_config: { endpoint: string } }
-
-/** Rewrites `pages/api/platform/props/project/[ref]/api.ts`'s legacy props for this request's project. */
-export function applyProjectProps(props: {
-  project: {
-    ref: string
-    name: string
-    db_host: string
-    db_port: number
-    services: ProjectPropsService[]
-  }
-  autoApiService: ProjectPropsService & {
-    project: { ref: string }
-    protocol: string
-    endpoint: string
-    restUrl: string
-  }
-}): void {
-  const { restUrl, endpoint, protocol, dbHost } = publicEndpoint()
-  const ref = currentProjectRef()
-  const { project, autoApiService } = props
-
-  project.ref = ref
-  project.name = projectName(ref, project.name)
-  project.db_host = dbHost
-  project.db_port = projectPostgres().port
-  for (const service of project.services) service.app_config.endpoint = endpoint
-
-  autoApiService.project.ref = ref
-  autoApiService.app_config.endpoint = endpoint
-  autoApiService.protocol = protocol
-  autoApiService.endpoint = endpoint
-  autoApiService.restUrl = restUrl
-}
-
-/**
- * The headers a `pg-meta/[ref]` GET route forwards, plus this project's encrypted connection string.
- * Without one, pg-meta answers from its own `PG_META_DB_*` database, which is `default`'s. Single
- * project, the headers pass through untouched, as before.
- */
-export function withProjectConnection<T extends object>(headers: T): T {
-  if (!isMultiProject()) return headers
-  const connection = projectConnectionString({ readOnly: false })
-  return {
-    ...headers,
-    'x-connection-encrypted': crypto.AES.encrypt(connection, ENCRYPTION_KEY).toString(),
-  }
 }

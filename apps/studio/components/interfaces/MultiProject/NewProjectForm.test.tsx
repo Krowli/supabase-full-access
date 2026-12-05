@@ -7,7 +7,6 @@ import { NewProjectForm } from './NewProjectForm'
 import { API_URL } from '@/lib/constants'
 import { customRender } from '@/tests/lib/custom-render'
 import { mswServer } from '@/tests/lib/msw'
-import { routerMock } from '@/tests/lib/route-mock'
 
 /**
  * Fork: the multi-project Studio's "New project" form (deploy/platform/SPEC.md M6). A name is all
@@ -20,7 +19,6 @@ let created: Record<string, unknown>[]
 
 beforeEach(() => {
   created = []
-  routerMock.setCurrentUrl('/new-project')
   mswServer.use(
     http.post(`${API_URL}/platform/projects`, async ({ request }) => {
       created.push((await request.json()) as Record<string, unknown>)
@@ -60,12 +58,12 @@ describe('NewProjectForm', () => {
   })
 
   it('creates the project and opens it', async () => {
-    customRender(<NewProjectForm />)
+    const { router } = customRender(<NewProjectForm />, { initialUrl: '/new-project' })
 
     await userEvent.type(screen.getByLabelText('Project name'), '  My shop ')
     fireEvent.click(screen.getByRole('button', { name: 'Create new project' }))
 
-    await waitFor(() => expect(routerMock.asPath).toBe(`/project/${REF}`))
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/project/${REF}`))
     expect(created).toHaveLength(1)
     expect(created[0]).toMatchObject({ name: 'My shop', organization_slug: 'default-org-slug' })
   })
@@ -76,7 +74,7 @@ describe('NewProjectForm', () => {
         HttpResponse.json({ message: 'control plane POST /projects answered 500' }, { status: 502 })
       )
     )
-    customRender(<NewProjectForm />)
+    const { router } = customRender(<NewProjectForm />, { initialUrl: '/new-project' })
 
     await userEvent.type(screen.getByLabelText('Project name'), 'My shop')
     fireEvent.click(screen.getByRole('button', { name: 'Create new project' }))
@@ -84,6 +82,6 @@ describe('NewProjectForm', () => {
     expect(
       await screen.findByText('control plane POST /projects answered 500', { exact: false })
     ).toBeInTheDocument()
-    expect(routerMock.asPath).toBe('/new-project')
+    expect(router.state.location.pathname).toBe('/new-project')
   })
 })

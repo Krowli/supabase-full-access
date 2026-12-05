@@ -1,7 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import type { NextApiRequest, NextApiResponse } from 'next'
 import { z } from 'zod'
 
 import { DEFAULT_AUTH_JWT_SECRET } from './constants'
@@ -12,8 +11,8 @@ import { fetchControlPlaneProjects, type ControlPlaneConfig } from './control-pl
  *
  * Self-hosted Studio was written for one project, so every backend it talks to — Postgres through
  * pg-meta, GoTrue, storage, PostgREST, the API keys and the JWT secret — is read from the container
- * environment. This module is the one place those reads happen. `apiWrapper` runs each handler
- * inside `withProjectContext`, which resolves the route's `ref` once, and every reader below answers
+ * environment. This module is the one place those reads happen. `createApiHandlers` runs each
+ * handler inside `withProjectContext`, which resolves the route's `ref` once, and every reader below answers
  * for that project.
  *
  * Off by default. With `STUDIO_PROJECT_REGISTRY` unset, `projectEnv(name)` is `process.env[name]`
@@ -177,7 +176,7 @@ export type ResolvedProject = {
 
 type Registry = Map<string, ResolvedProject>
 
-/** A request could not be tied to a project. `toJSON` is what lets `apiWrapper`'s `{ error }` carry the message. */
+/** A request could not be tied to a project. `withProjectContext` answers it with its message. */
 export class ProjectContextError extends Error {
   constructor(message: string) {
     super(message)
@@ -212,7 +211,7 @@ export class ProjectNotFoundError extends ProjectContextError {
 }
 
 /**
- * Why `pages/api/mcp` refuses to run with a registry. Its URL names no project, and its tools read
+ * Why `routes/api/mcp` refuses to run with a registry. Its URL names no project, and its tools read
  * `default`'s keys and settings; a client pointed at it could not know which project it is changing.
  */
 export const MULTI_PROJECT_MCP_ERROR =
@@ -399,43 +398,68 @@ export async function runWithProject<T>(ref: string, fn: () => T | Promise<T>): 
   return storage.run(await findProject(ref), fn)
 }
 
-/** The route's `[ref]`, else the `projectRef` the AI routes carry in their body. */
-function requestRef(req: NextApiRequest): string | undefined {
-  if (typeof req.query.ref === 'string') return req.query.ref
-  const bodyRef = req.body?.projectRef
+/**
+ * The route's `$ref` (or a `ref` query parameter), else the `projectRef` the AI routes carry in
+ * their JSON body. The body is read from a clone, so the handler can still read it.
+ */
+async function requestRef(
+  request: Request,
+  params: Record<string, string>
+): Promise<string | undefined> {
+  if (typeof params.ref === 'string') return params.ref
+  const queryRef = new URL(request.url).searchParams.get('ref')
+  if (queryRef !== null) return queryRef
+  if (!request.headers.get('content-type')?.includes('application/json')) return undefined
+  // Malformed JSON is left for the handler, which answers 400 for it.
+  const body: unknown = await request
+    .clone()
+    .json()
+    .catch(() => undefined)
+  const bodyRef = (body as { projectRef?: unknown } | undefined)?.projectRef
   return typeof bodyRef === 'string' ? bodyRef : undefined
 }
 
 /**
- * Runs an API handler as the project its request names. Called by `apiWrapper` for every route.
+ * Runs an API handler as the project its request names. Called by `createApiHandlers` for every
+ * route.
  *
  * A request that names no project runs without one; any reader it reaches throws rather than
  * picking `default`. A request that names a project the registry does not hold is a 404, and one
  * whose project has no stack yet (`ProjectNotReadyError`) is a 503 with `Retry-After`.
  */
-export async function withProjectContext<T>(
-  req: NextApiRequest,
-  res: NextApiResponse,
-  fn: () => Promise<T>
-): Promise<T | void> {
+export async function withProjectContext(
+  request: Request,
+  params: Record<string, string>,
+  fn: () => Promise<Response>
+): Promise<Response> {
   if (!isMultiProject()) return fn()
 
-  const ref = requestRef(req)
-  if (ref === undefined) return fn()
-
-  let project: ResolvedProject
-  try {
-    project = await findProject(ref)
-  } catch (error) {
-    if (!(error instanceof ProjectNotFoundError)) throw error
-    return res.status(404).json({ error: { message: error.message } })
+  const ref = await requestRef(request, params)
+  let project: ResolvedProject | undefined
+  if (ref !== undefined) {
+    try {
+      project = await findProject(ref)
+    } catch (error) {
+      if (!(error instanceof ProjectNotFoundError)) throw error
+      return Response.json({ error: { message: error.message } }, { status: 404 })
+    }
   }
+
   try {
-    return await storage.run(project, fn)
+    return project ? await storage.run(project, fn) : await fn()
   } catch (error) {
-    if (!(error instanceof ProjectNotReadyError) || res.headersSent) throw error
-    res.setHeader('Retry-After', '5')
-    return res.status(503).json({ error: { message: error.message } })
+    if (error instanceof ProjectNotReadyError) {
+      return Response.json(
+        { error: { message: error.message } },
+        { status: 503, headers: { 'Retry-After': '5' } }
+      )
+    }
+    // Any other context failure (a reader reached without a project) keeps its message, which
+    // createApiHandlers would replace with a bare "Internal Server Error".
+    if (error instanceof ProjectContextError) {
+      return Response.json({ error: { message: error.message } }, { status: 500 })
+    }
+    throw error
   }
 }
 

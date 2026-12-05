@@ -10,13 +10,13 @@ import { PROJECT_ENV_NAMES } from './project-context'
  * Every value that names a project's backend has to come from `project-context.ts`, or a request
  * for one project silently reaches another. Upstream adds env reads all the time, and a new
  * `process.env.SUPABASE_URL` in a route compiles, passes its own tests, and talks to `default`.
- * So this test pins every place under `lib/api` and `pages/api` that still reads one of these
+ * So this test pins every place under `lib/api` and `routes/api` that still reads one of these
  * names, or imports a constant built from one, outside the resolver. A new one fails here, and
  * whoever merges it decides: route it through `projectEnv`, or add it below with the reason.
  */
 
 const STUDIO = resolve(__dirname, '../../..')
-const SCANNED = ['lib/api', 'pages/api']
+const SCANNED = ['lib/api', 'routes/api']
 const RESOLVER = 'lib/api/self-hosted/project-context.ts'
 
 /** A direct read of any name the resolver answers per project, plus the SPEC's `SUPABASE_`/`POSTGRES_` families. */
@@ -37,12 +37,11 @@ const SNAPSHOT_MODULES: Record<string, RegExp> = {
  * branch: the test fails if a merge drops it.
  */
 const GATED = [
-  'pages/api/mcp/index.ts',
-  'pages/api/platform/profile/index.ts',
-  'pages/api/platform/projects/index.ts',
-  'pages/api/platform/projects/[ref]/databases.ts',
-  'pages/api/platform/projects/[ref]/index.ts',
-  'pages/api/platform/props/project/[ref]/api.ts',
+  'routes/api/mcp/index.ts',
+  'routes/api/platform/profile/index.ts',
+  'routes/api/platform/projects/index.ts',
+  'routes/api/platform/projects/$ref/databases.ts',
+  'routes/api/platform/projects/$ref/index.ts',
   'lib/api/self-hosted-admin.ts',
   'lib/api/self-hosted/service-config/postgrest.ts',
   'lib/api/self-hosted/settings.ts',
@@ -64,12 +63,12 @@ const KNOWN_READS: Record<string, string[]> = {
   ],
   'lib/api/self-hosted-admin.ts': ['SUPABASE_SERVICE_KEY', 'SUPABASE_URL'],
   'lib/api/self-hosted/settings.ts': ['SUPABASE_ANON_KEY', 'SUPABASE_SERVICE_KEY'],
-  // The MCP route takes no ref and serves `default`; `pages/api/mcp` refuses to run with a registry.
+  // The MCP route takes no ref and serves `default`; `routes/api/mcp` refuses to run with a registry.
   'lib/api/self-hosted/mcp.ts': ['SUPABASE_PUBLISHABLE_KEY', 'SUPABASE_PUBLISHABLE_KEY'],
   // Later: the CLI's S3 keys, read at import; nothing in the dashboard calls this route.
-  'pages/api/get-s3-keys.ts': ['S3_PROTOCOL_ACCESS_KEY_ID', 'S3_PROTOCOL_ACCESS_KEY_SECRET'],
+  'routes/api/get-s3-keys.ts': ['S3_PROTOCOL_ACCESS_KEY_ID', 'S3_PROTOCOL_ACCESS_KEY_SECRET'],
   // Out of scope: one edge runtime serves `default` only (SPEC.md §5).
-  'pages/api/edge-functions/test.ts': ['SUPABASE_PUBLIC_URL', 'SUPABASE_URL'],
+  'routes/api/edge-functions/test.ts': ['SUPABASE_PUBLIC_URL', 'SUPABASE_URL'],
 }
 
 /** Imports of the snapshot constants that remain, by file. */
@@ -93,18 +92,11 @@ const KNOWN_SNAPSHOT_IMPORTS: Record<string, string[]> = {
     'POSTGRES_USER_READ_ONLY',
     'POSTGRES_USER_READ_WRITE',
   ],
-  'pages/api/platform/projects/[ref]/index.ts': ['PROJECT_REST_URL'],
-  // The single-project answers of the databases and props routes; both are gated below.
-  'pages/api/platform/projects/[ref]/databases.ts': [
+  'routes/api/platform/projects/$ref/index.ts': ['PROJECT_REST_URL'],
+  // The single-project answer of the databases route; it is gated below.
+  'routes/api/platform/projects/$ref/databases.ts': [
     'POSTGRES_PORT',
     'PROJECT_DB_HOST',
-    'PROJECT_REST_URL',
-  ],
-  'pages/api/platform/props/project/[ref]/api.ts': [
-    'POSTGRES_PORT',
-    'PROJECT_DB_HOST',
-    'PROJECT_ENDPOINT',
-    'PROJECT_ENDPOINT_PROTOCOL',
     'PROJECT_REST_URL',
   ],
 }
@@ -172,20 +164,5 @@ describe('project env guard', () => {
 
   it.each(GATED)('%s keeps its multi-project branch', (file) => {
     expect(read(file)).toMatch(/if \(isMultiProject\(\)\)|isMultiProject\(\) \?/)
-  })
-
-  // Without the header pg-meta opens its own default database, which is `default`'s. (The `query`
-  // route goes through `executeQuery`, which always sends one.)
-  it('sends the project connection from every pg-meta GET route', () => {
-    const proxies = files.filter(
-      (file) =>
-        file.startsWith('pages/api/platform/pg-meta/[ref]/') && read(file).includes('fetchGet(')
-    )
-    const unwrapped = proxies.filter(
-      (file) => !read(file).includes('constructHeaders(withProjectConnection(req.headers))')
-    )
-
-    expect(proxies).toHaveLength(10)
-    expect(unwrapped).toEqual([])
   })
 })

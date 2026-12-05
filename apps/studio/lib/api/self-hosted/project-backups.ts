@@ -1,5 +1,3 @@
-import type { NextApiResponse } from 'next'
-
 import { controlPlaneConfig, currentProjectRef, DEFAULT_PROJECT_REF } from './project-context'
 
 /**
@@ -20,7 +18,8 @@ export async function forwardBackupRequest(
   request: BackupAction
 ): Promise<{ status: number; body: unknown }> {
   const base = `${config.url.replace(/\/+$/, '')}/projects/${encodeURIComponent(ref)}`
-  const url = request.action === 'view' ? base : `${base}/${request.action === 'run' ? 'backups' : 'restore'}`
+  const url =
+    request.action === 'view' ? base : `${base}/${request.action === 'run' ? 'backups' : 'restore'}`
   const body =
     request.action === 'restore'
       ? JSON.stringify({
@@ -43,21 +42,19 @@ export async function forwardBackupRequest(
   }
 }
 
-export async function handleProjectBackups(
-  res: NextApiResponse,
-  request: BackupAction
-): Promise<void> {
+export async function handleProjectBackups(request: BackupAction): Promise<Response> {
   const url = process.env.STUDIO_BACKUP_URL
   const registry = controlPlaneConfig()
   if (!url || !registry) {
-    return res
-      .status(501)
-      .json({ message: 'Backups need the platform backup service (STUDIO_BACKUP_URL)' })
+    return Response.json(
+      { message: 'Backups need the platform backup service (STUDIO_BACKUP_URL)' },
+      { status: 501 }
+    )
   }
   const ref = currentProjectRef()
   if (ref === DEFAULT_PROJECT_REF) {
-    return res.status(400).json({ message: 'Project default has no backups' })
+    return Response.json({ message: 'Project default has no backups' }, { status: 400 })
   }
   const { status, body } = await forwardBackupRequest({ url, token: registry.token }, ref, request)
-  return res.status(status).json(body)
+  return Response.json(body, { status })
 }

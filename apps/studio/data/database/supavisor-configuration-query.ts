@@ -37,7 +37,7 @@ export const useSupavisorConfigurationQuery = <TData = SupavisorConfigurationDat
     queryKey: databaseKeys.poolingConfiguration(projectRef),
     queryFn: ({ signal }) => getSupavisorConfiguration({ projectRef }, signal),
     // No `IS_PLATFORM` gate: self-hosted this endpoint is served by
-    // `pages/api/platform/projects/[ref]/config/supavisor.ts`, which describes the single pooler
+    // `routes/api/platform/projects/$ref/config/supavisor.ts`, which describes the single pooler
     // this stack runs.
     enabled: enabled && typeof projectRef !== 'undefined',
     ...options,

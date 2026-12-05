@@ -29,33 +29,32 @@ writes GoTrue's own configuration files.
 | `apps/studio/data/auth/auth-config-query.ts`                       | Dropped `IS_PLATFORM` from the query's `enabled` condition, so the config is fetched self-hosted.                           |
 | `apps/studio/components/layouts/AuthLayout/AuthLayout.utils.ts`    | `useGenerateAuthMenu` passes `isPlatform: true`, and treats passkeys as on unless the platform flag says otherwise.         |
 | `apps/studio/components/interfaces/Auth/Hooks/AddHookDropdown.tsx` | Self-hosted, every hook definition counts as entitled. An entitlement is a hosted-plan allowance and there is no plan here. |
-| `apps/studio/pages/project/[ref]/auth/passkeys.tsx`                | Same passkey-flag treatment as the menu.                                                                                    |
+| `apps/studio/routes/project/$ref/auth/passkeys.tsx`                | Same passkey-flag treatment as the menu.                                                                                    |
 
 **New backend** — `apps/studio/lib/api/self-hosted/auth-config/`:
 
-| Module              | Owns                                                                                                            |
-| ------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `state.ts`          | Studio's record of what the UI changed: `auth-config.json`, written atomically at mode 0600.                    |
-| `render.ts`         | Rendering and atomically writing `99_studio.env` into GoTrue's config directory.                                |
-| `defaults.ts`       | The value every one of GoTrue's 237 response keys takes when nothing has set it, and the 13 email template ids. |
-| `keys.generated.ts` | The 242 platform config keys and their declared types, taken from `packages/api-types`.                         |
-| `mapping.ts`        | Platform key → GoTrue env name, including the folded client-id lists and the email-template URLs.               |
-| `validate.ts`       | Refusal of any patch the running GoTrue would reject or misread.                                                |
-| `index.ts`          | `getAuthConfig`, `updateAuthConfig`, `resetTemplate`, and `MIRRORED_ENV_KEYS`.                                  |
+| Module              | Owns                                                                                                                                                                                                        |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `state.ts`          | Studio's record of what the UI changed: `auth-config.json`, written atomically at mode 0600.                                                                                                                |
+| `render.ts`         | Rendering and atomically writing `99_studio.env` into GoTrue's config directory.                                                                                                                            |
+| `defaults.ts`       | The value every one of GoTrue's 238 response keys takes when nothing has set it, and the 13 email template ids.                                                                                             |
+| `keys.generated.ts` | The 243 platform config keys and their declared types, taken from `packages/api-types`.                                                                                                                     |
+| `mapping.ts`        | Platform key → GoTrue env name, including the folded client-id lists, the email-template URLs and the negated `EXTERNAL_EMAIL_MAGIC_LINK_DISABLED` (written as `GOTRUE_EXTERNAL_EMAIL_MAGIC_LINK_ENABLED`). |
+| `validate.ts`       | Refusal of any patch the running GoTrue would reject or misread.                                                                                                                                            |
+| `index.ts`          | `getAuthConfig`, `updateAuthConfig`, `resetTemplate`, and `MIRRORED_ENV_KEYS`.                                                                                                                              |
 
 Each module has a `*.test.ts` beside it.
 
-**New API handlers** under `apps/studio/pages/api/platform/auth/[ref]/`, each with a TanStack
-mirror at the matching path under `apps/studio/routes/api/platform/auth/$ref/` and a test under
-`apps/studio/tests/pages/api/platform/auth/[ref]/`:
+**New API routes** under `apps/studio/routes/api/platform/auth/$ref/`, each with a test at the
+matching path under `apps/studio/tests/routes/api/platform/auth/$ref/`:
 
-| Route                             | Methods                                                    |
-| --------------------------------- | ---------------------------------------------------------- |
-| `config.ts`                       | `GET` the whole auth config, `PATCH` to change it          |
-| `config/hooks.ts`                 | `PATCH`, refusing any key that does not start with `HOOK_` |
-| `templates/[template]/content.ts` | `GET` one email template body as HTML                      |
-| `templates/[template]/reset.ts`   | `POST` to drop a customised template body and subject      |
-| `validate/spam.ts`                | `POST`, always `{ rules: [] }`                             |
+| Route                            | Methods                                                    |
+| -------------------------------- | ---------------------------------------------------------- |
+| `config.ts`                      | `GET` the whole auth config, `PATCH` to change it          |
+| `config/hooks.ts`                | `PATCH`, refusing any key that does not start with `HOOK_` |
+| `templates/$template/content.ts` | `GET` one email template body as HTML                      |
+| `templates/$template/reset.ts`   | `POST` to drop a customised template body and subject      |
+| `validate/spam.ts`               | `POST`, always `{ rules: [] }`                             |
 
 **Also modified:** `apps/studio/turbo.jsonc`, which has to name every environment variable the
 build reads, and `apps/studio/routeTree.gen.ts`, regenerated by the TanStack generator.
@@ -289,9 +288,10 @@ Studio's state and replaced by a rename, so the hand-added line is gone and the 
   template without making a request. The endpoint's 404 is the fallback for the window in which
   GoTrue still holds the old URL — between a reset and the reload, or until a cached template
   ages out. Do not expose that path through Kong or any public proxy.
-- **Only the Next build ships.** Every fork route has a TanStack mirror registered in
-  `routeTree.gen.ts` — the five here and the six stage 2 adds — but the publish workflow builds the
-  Next target only. Nothing in CI builds or exercises the TanStack variant of these routes.
+- **One server.** Since the 2026-12 sync Studio has no Next.js build: every fork route — the five
+  here and the ones stage 2 adds — is a TanStack Start file route under `apps/studio/routes/api/`,
+  wrapped by `createApiHandlers` (`lib/api/apiWrapper.ts`), which also runs it in the project's
+  context (`withProjectContext`).
 - **Two concurrent saves can lose one.** Each file is written atomically, but the
   read-modify-write of `auth-config.json` is not locked. Fine for one admin, not for several
   saving at once.
@@ -330,18 +330,18 @@ and `writeJsonState(fileName, state, dir?)` — `readState`/`writeState` are now
 and `auth-config/render.ts`'s `writeEnvFile` grew an optional file name, so `storage.env` and
 `99_studio.env` go through one renderer.
 
-**New API handlers** under `apps/studio/pages/api/platform/`, each with a TanStack mirror at the
-matching path under `apps/studio/routes/api/platform/` and a test under `apps/studio/tests/pages/`:
+**New API routes** under `apps/studio/routes/api/platform/`, each with a test at the matching path
+under `apps/studio/tests/routes/api/platform/`:
 
-| Route                                | Methods                                                             |
-| ------------------------------------ | ------------------------------------------------------------------- |
-| `projects/[ref]/config/postgrest.ts` | `GET`, and a `PATCH` that is new — the route itself already existed |
-| `projects/[ref]/config/pgbouncer.ts` | `GET`, `PATCH`                                                      |
-| `projects/[ref]/config/supavisor.ts` | `GET` — this is the one the Connect sheet reads                     |
-| `projects/[ref]/config/realtime.ts`  | `GET`, `PATCH`                                                      |
-| `projects/[ref]/config/storage.ts`   | `GET`, `PATCH`                                                      |
-| `storage/[ref]/credentials/index.ts` | `GET`, `POST`                                                       |
-| `storage/[ref]/credentials/[id].ts`  | `DELETE`                                                            |
+| Route                               | Methods                                                             |
+| ----------------------------------- | ------------------------------------------------------------------- |
+| `projects/$ref/config/postgrest.ts` | `GET`, and a `PATCH` that is new — the route itself already existed |
+| `projects/$ref/config/pgbouncer.ts` | `GET`, `PATCH`                                                      |
+| `projects/$ref/config/supavisor.ts` | `GET` — this is the one the Connect sheet reads                     |
+| `projects/$ref/config/realtime.ts`  | `GET`, `PATCH`                                                      |
+| `projects/$ref/config/storage.ts`   | `GET`, `PATCH`                                                      |
+| `storage/$ref/credentials/index.ts` | `GET`, `POST`                                                       |
+| `storage/$ref/credentials/$id.ts`   | `DELETE`                                                            |
 
 `pages/api/platform/database/[ref]/pooling.ts` and its TanStack mirror are deleted. Nothing
 referenced either, and the pooling pages read the two routes above instead.
@@ -350,18 +350,18 @@ referenced either, and the pooling pages read the two routes above instead.
 
 | Page               | Files                                                                                                                                                                                                                                                                                                                                       | Change                                                                                                                                                                                                 |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Data API           | `components/interfaces/Settings/API/PostgrestConfig.tsx`, `pages/project/[ref]/settings/api.tsx`                                                                                                                                                                                                                                            | The save is gated on the permission alone rather than on `IS_PLATFORM`, and both environments now redirect to the Data API integration page                                                            |
-| Connection pooling | `data/database/pgbouncer-config-query.ts`, `data/database/supavisor-configuration-query.ts`, `pages/project/[ref]/database/settings.tsx`, `components/interfaces/Settings/Database/ConnectionPooling/ConnectionPooling.tsx`                                                                                                                 | Both queries run self-hosted, the database settings page renders the pooling card, and both field descriptions stop quoting defaults belonging to a compute size the self-hosted project does not have |
+| Data API           | `components/interfaces/Settings/API/PostgrestConfig.tsx`, `routes/project/$ref/settings/api.tsx`                                                                                                                                                                                                                                            | The save is gated on the permission alone rather than on `IS_PLATFORM`, and both environments now redirect to the Data API integration page                                                            |
+| Connection pooling | `data/database/pgbouncer-config-query.ts`, `data/database/supavisor-configuration-query.ts`, `routes/project/$ref/database/settings.tsx`, `components/interfaces/Settings/Database/ConnectionPooling/ConnectionPooling.tsx`                                                                                                                 | Both queries run self-hosted, the database settings page renders the pooling card, and both field descriptions stop quoting defaults belonging to a compute size the self-hosted project does not have |
 | Realtime           | `data/realtime/realtime-config-query.ts`, `components/layouts/RealtimeLayout/RealtimeMenu.utils.ts`                                                                                                                                                                                                                                         | The query runs self-hosted and the Settings entry is always in the menu                                                                                                                                |
 | Storage and S3     | `data/config/project-storage-config-query.ts`, `data/storage/s3-access-key-query.ts`, `components/layouts/StorageLayout/StorageBucketsLayout.tsx`, `components/interfaces/Storage/StorageMenuV2.tsx`, `components/interfaces/Storage/StorageSettings/StorageSettings.tsx`, `components/interfaces/Storage/StorageSettings/S3Connection.tsx` | Both queries run self-hosted, the Settings tab and the S3 group are unconditional, and both pages carry an admonition saying a restart is what applies a save                                          |
-| All five           | `pages/api/platform/organizations/index.ts`                                                                                                                                                                                                                                                                                                 | The organisation stub reports `usage_billing_enabled: true`. Nobody is billed self-hosted, and a missing flag reads as "spend cap on" and disables every usage-based input                             |
+| All five           | `routes/api/platform/organizations/index.ts`                                                                                                                                                                                                                                                                                                | The organisation stub reports `usage_billing_enabled: true`. Nobody is billed self-hosted, and a missing flag reads as "spend cap on" and disables every usage-based input                             |
 
 **Also modified:** `apps/studio/turbo.jsonc` (eleven new names),
 `apps/studio/routeTree.gen.ts` (six routes added, one removed),
 `apps/studio/.github/eslint-rule-baselines.json`, and three callers that now take the exposed-schema
 list from the database rather than from `PGRST_DB_SCHEMAS` — `lib/api/self-hosted/mcp.ts` (the
 security and performance advisors), `lib/api/self-hosted/generate-types.ts`, and
-`pages/api/platform/projects/[ref]/run-lints.ts`.
+`routes/api/platform/projects/$ref/run-lints.ts`.
 
 ### How it works
 
@@ -690,7 +690,8 @@ its whole content row in one file, `<SNIPPETS_MANAGEMENT_FOLDER>/.notebooks/<id>
 atomically at mode 0600. That is inside the snippets volume the stock compose already mounts
 (`./volumes/snippets:/app/snippets`), so notebooks survive a redeploy with nothing added. The snippet
 listing skips dot-entries, so `.notebooks` never shows up in the SQL Editor as a folder. The content
-handlers under `apps/studio/pages/api/platform/projects/[ref]/content/` route by type: `type=notebook`
+routes under `apps/studio/routes/api/platform/projects/$ref/content/` (upstream's files, with
+`Fork:` branches) route by type: `type=notebook`
 lists, counts, saves and reads notebooks, and every other request is the SQL Editor's as before.
 A notebook cell saved without an `_id` gets one, because the client requires it on every read.
 
@@ -708,9 +709,8 @@ A notebook cell saved without an `_id` gets one, because the client requires it 
 
 Upstream's self-hosted MCP server (`/api/mcp`) offers a `feedback` tool group whose
 `submit_feedback` and `delete_feedback` post what an agent writes to Supabase's cloud. The fork
-leaves the group out: `pages/api/mcp/index.ts` and its TanStack mirror neither build the
-operations nor accept `features=feedback`, and `lib/api/self-hosted/mcp.ts` has no
-`getFeedbackOperations`.
+leaves the group out: `routes/api/mcp/index.ts` does not accept `features=feedback`, and
+`getSelfHostedPlatform` in `lib/api/self-hosted/mcp.ts` builds no feedback operations.
 
 ## Updating from upstream
 
@@ -734,8 +734,8 @@ git fetch upstream master
 # supabase/studio image was built from, works the same way: git merge <that-commit>.
 git merge upstream/master
 
-npx -y pnpm@11.13.1 --filter studio test
-npx -y pnpm@11.13.1 --filter studio typecheck
+npx -y pnpm@12.21.0 --filter studio test
+npx -y pnpm@12.21.0 --filter studio typecheck
 
 git push origin main
 ```
@@ -760,11 +760,11 @@ The workflow pushes as `${{ github.actor }}` with the built-in `GITHUB_TOKEN`, s
 has to live under the `krowli` account for that image path to be writable. Under a different
 owner, change `images:` in the workflow to match, or the push fails with a 403.
 
-The workflow pins the framework, passing `STUDIO_FRAMEWORK=next` as a build-arg rather than
-relying on the default in `apps/studio/Dockerfile`. Upstream owns that default, and this fork
-builds and tests only the Next routes, so the pin is what stops a merge from quietly switching
-the published image to the TanStack build. Leave it in place unless you have also built and
-exercised the TanStack variant of the fork's own routes.
+The image is the TanStack Start build (Vite + Nitro, `node apps/studio/server.js` on port 3000);
+upstream removed the Next.js build and its `STUDIO_FRAMEWORK` build-arg in the 2026-12 sync. The
+one build-arg the workflow passes, `NEXT_PUBLIC_IS_MULTI_PROJECT`, is declared in the Dockerfile's
+`build` stage: Vite inlines `NEXT_PUBLIC_*` at build time, so a merge that drops that `ARG` ships a
+platform image without the project switcher and no error.
 
 ### The daily check
 
