@@ -73,6 +73,11 @@ export type FeatureFlagContextType = {
    * evaluated with the previous attributes.
    */
   isConfigCatStale?: boolean
+  /**
+   * What `useFlag` answers while the ConfigCat store is empty, e.g. when flags are disabled
+   * (self-hosted). Unset, it answers `false`.
+   */
+  fallbackFlags?: { [key: string]: boolean | number | string | null }
 }
 
 type ConfigCatFlagsFetcher = (
@@ -111,6 +116,7 @@ export const FeatureFlagProvider = ({
   organizationSlug,
   projectRef,
   getConfigCatFlags,
+  fallbackFlags,
   children,
 }: PropsWithChildren<{
   API_URL?: string
@@ -120,6 +126,8 @@ export const FeatureFlagProvider = ({
   projectRef?: string
   /** Custom fetcher for ConfigCat flags if passing in custom attributes */
   getConfigCatFlags?: ConfigCatFlagsFetcher
+  /** Values `useFlag` returns while no ConfigCat flags are loaded (see `FeatureFlagContextType`) */
+  fallbackFlags?: FeatureFlagContextType['fallbackFlags']
 }>) => {
   const { isLoading } = useAuth()
   const user = useUser()
@@ -303,8 +311,9 @@ export const FeatureFlagProvider = ({
       ...flags,
       isConfigCatStale: configCatFetcher !== getConfigCatFlags,
       hasFlagsForSignedInUser: !!user?.id && userId === user.id,
+      fallbackFlags,
     }
-  }, [store, getConfigCatFlags, user?.id])
+  }, [store, getConfigCatFlags, user?.id, fallbackFlags])
 
   return (
     <FeatureFlagContext.Provider value={contextValue}>
@@ -330,9 +339,9 @@ export function useFlag<T = boolean>(name: string) {
   const flagStore = useFeatureFlags()
   const store = flagStore.configcat
 
-  // Flag store is empty means config cat is not loaded yet, return false
+  // Flag store is empty means config cat is not loaded yet (or disabled): use the fallback, else false
   if (isObjectEmpty(store)) {
-    return false
+    return (flagStore.fallbackFlags?.[name] ?? false) as T
   }
 
   if (store[name] === undefined) {

@@ -706,6 +706,22 @@ A notebook cell saved without an `_id` gets one, because the client requires it 
   self-hosted analytics. Database cells run through pg-meta like the SQL Editor.
 - **Two saves of one notebook at once:** the last write wins.
 
+## Issues
+
+Upstream's Issues — the inbox that replaces Advisors, and since the 2026-12 sync the project home's
+card in place of the Advisor card — sits behind the ConfigCat flag `issuesInbox`. Self-hosted Studio
+loads no flags, so `useFlag` answers `false` for every name and the home card would simply vanish.
+The fork answers that flag `true` self-hosted, in one place rather than at its two dozen call sites:
+
+| File                                             | Change                                                                                                          |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| `apps/studio/lib/constants/self-hosted-flags.ts` | `SELF_HOSTED_FLAGS`: the flags a self-hosted Studio treats as on (`issuesInbox`).                               |
+| `apps/studio/routes/__root.tsx`                  | Passes `SELF_HOSTED_FLAGS` to `FeatureFlagProvider` as `fallbackFlags` when not on the platform.                |
+| `packages/common/feature-flags.tsx`              | `fallbackFlags` on the provider and its context; `useFlag` answers from it while no ConfigCat flags are loaded. |
+
+Issues are built from the advisor lints, which the fork's `run-lints` route serves. The health checks
+(`healthAdvisor` flag) and the banned-IP signals stay platform-only and are simply absent.
+
 ## MCP: no feedback tools
 
 Upstream's self-hosted MCP server (`/api/mcp`) offers a `feedback` tool group whose

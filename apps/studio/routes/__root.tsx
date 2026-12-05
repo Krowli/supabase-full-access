@@ -86,6 +86,7 @@ import { getCLIFaviconRoute } from '@/lib/cli-favicon'
 import { toUnixSecondsString } from '@/lib/configcat-attributes'
 import { configureMonacoLoader } from '@/lib/configure-monaco-loader'
 import { API_URL, BASE_PATH, IS_PLATFORM, useDefaultProvider } from '@/lib/constants'
+import { SELF_HOSTED_FLAGS } from '@/lib/constants/self-hosted-flags'
 import { TimezoneProvider, useTimezone } from '@/lib/datetime'
 import { splitInternalUrl } from '@/lib/internal-url'
 // Custom adapter instead of `nuqs/adapters/tanstack-router` — the stock one
@@ -353,7 +354,12 @@ function RootComponent() {
       <StudioFrameworkProvider>
         <NuqsAdapter>
           <AuthProvider>
-            <FeatureFlagProviderWithOrgContext API_URL={API_URL} enabled={IS_PLATFORM}>
+            <FeatureFlagProviderWithOrgContext
+              API_URL={API_URL}
+              enabled={IS_PLATFORM}
+              // Fork: self-hosted answers lib/constants/self-hosted-flags.ts instead of false.
+              fallbackFlags={IS_PLATFORM ? undefined : SELF_HOSTED_FLAGS}
+            >
               <ProfileProvider>
                 <TimezoneProvider>
                   <TimestampInfoTimezoneBridge>
