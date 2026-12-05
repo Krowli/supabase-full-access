@@ -684,6 +684,7 @@ at `/project/<ref>/sql`, which Explorer links to. Turning the preview off again 
 | `apps/studio/components/interfaces/App/FeaturePreview/useFeaturePreviews.ts`     | The Explorer preview is enabled and not platform-only off the platform. Still not opt-in by default. |
 | `apps/studio/components/interfaces/App/FeaturePreview/FeaturePreviewContext.tsx` | `useIsExplorerEnabled` lets the preview toggle alone decide off the platform.                        |
 | `apps/studio/components/interfaces/ProjectHome/Home.utils.ts`                    | The home page's reports slot shows self-hosted once Explorer is on, holding Notebooks.               |
+| `apps/studio/components/interfaces/Explorer/ExplorerPreviewSuggestion.tsx`       | A notebook page opened by link while the preview is off suggests turning it on, as on the platform.  |
 
 **Where notebooks are kept.** `apps/studio/lib/api/self-hosted/notebooks.ts` stores each notebook as
 its whole content row in one file, `<SNIPPETS_MANAGEMENT_FOLDER>/.notebooks/<id>.json`, written

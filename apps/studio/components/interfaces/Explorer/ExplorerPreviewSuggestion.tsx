@@ -15,11 +15,12 @@ import {
 export const ExplorerPreviewSuggestion = ({ className }: { className?: string }) => {
   const { isInitialized } = useFeaturePreviewContext()
   const { selectFeaturePreview } = useFeaturePreviewModal()
-  const isExplorerAvailable = useFlag('explorer')
+  // Fork: self-hosted the flag can never be on; the preview toggle alone decides, as in
+  // useIsExplorerEnabled, so the suggestion shows there too.
+  const isExplorerAvailable = useFlag('explorer') || !IS_PLATFORM
   const isExplorerEnabled = useIsExplorerEnabled()
 
-  const shouldShowSuggestion =
-    IS_PLATFORM && isExplorerAvailable && isInitialized && !isExplorerEnabled
+  const shouldShowSuggestion = isExplorerAvailable && isInitialized && !isExplorerEnabled
 
   if (!shouldShowSuggestion) return null
 
