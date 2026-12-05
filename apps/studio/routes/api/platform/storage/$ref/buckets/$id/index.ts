@@ -9,6 +9,7 @@ interface UpdateBucketBody {
   public: boolean
   allowed_mime_types?: string[] | null
   file_size_limit?: number | string | null
+  versioning_status?: 'ENABLED' | 'SUSPENDED'
 }
 
 export const Route = createFileRoute('/api/platform/storage/$ref/buckets/$id/')({
@@ -25,12 +26,15 @@ export const Route = createFileRoute('/api/platform/storage/$ref/buckets/$id/')(
           public: isPublicBucket,
           allowed_mime_types: allowedMimeTypes,
           file_size_limit: fileSizeLimit,
+          versioning_status: versioningStatus,
         } = await parseJsonBody<UpdateBucketBody>(request)
 
         const { data, error } = await supabase.storage.updateBucket(params.id, {
           public: isPublicBucket,
           allowedMimeTypes,
           fileSizeLimit,
+          // Fork: object versioning (FORK.md). The client sends a status only when it changes.
+          ...(versioningStatus ? { versioningStatus } : {}),
         })
         if (error) return storageErrorResponse(error)
 

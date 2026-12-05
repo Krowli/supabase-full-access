@@ -17,6 +17,7 @@ describe('self-hosted flag fallback', () => {
     const value = { configcat: {}, posthog: {}, fallbackFlags: SELF_HOSTED_FLAGS }
 
     expect(flagOf('issuesInbox', value)).toBe(true)
+    expect(flagOf('storageVersioningPrivateAlpha', value)).toBe(true)
     expect(flagOf('someOtherFlag', value)).toBe(false)
   })
 

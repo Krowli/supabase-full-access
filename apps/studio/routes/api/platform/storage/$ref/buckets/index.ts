@@ -20,6 +20,7 @@ interface CreateBucketBody {
   public: boolean
   allowed_mime_types?: string[] | null
   file_size_limit?: number | string | null
+  versioning_status?: 'DISABLED' | 'ENABLED'
 }
 
 export const Route = createFileRoute('/api/platform/storage/$ref/buckets/')({
@@ -48,12 +49,16 @@ export const Route = createFileRoute('/api/platform/storage/$ref/buckets/')({
           public: isPublicBucket,
           allowed_mime_types: allowedMimeTypes,
           file_size_limit: fileSizeLimit,
+          versioning_status: versioningStatus,
         } = await parseJsonBody<CreateBucketBody>(request)
 
         const { data, error } = await supabase.storage.createBucket(id, {
           public: isPublicBucket,
           allowedMimeTypes,
           fileSizeLimit,
+          // Fork: object versioning (FORK.md). Only ENABLED is passed on, so a create keeps working
+          // against a storage-api older than versioning.
+          ...(versioningStatus === 'ENABLED' ? { versioningStatus } : {}),
         })
         if (error) return storageErrorResponse(error)
 

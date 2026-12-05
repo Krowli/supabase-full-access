@@ -13,12 +13,20 @@ export const Route = createFileRoute('/api/platform/storage/$ref/buckets/$id/obj
   server: {
     handlers: createApiHandlers({
       POST: async ({ request, params }) => {
-        const { path } = await parseJsonBody<{ path: string }>(request)
+        const { path, options } = await parseJsonBody<{
+          path: string
+          options?: { versionId?: string }
+        }>(request)
 
         const publicOrigin = getStoragePublicOrigin()
         if (!publicOrigin) return missingStoragePublicUrlResponse()
 
-        const { data } = supabase.storage.from(params.id).getPublicUrl(path)
+        // Fork: `options.versionId` points at that version of the file (FORK.md, object versioning).
+        // The other options are left out, as before.
+        const versionId = options?.versionId
+        const { data } = supabase.storage
+          .from(params.id)
+          .getPublicUrl(path, versionId ? { versionId } : undefined)
 
         // change the domain name to the SUPABASE_PUBLIC_URL since SUPABASE_URL is not accessible from the client
         data.publicUrl = remapStoragePublicUrl(data.publicUrl, publicOrigin)

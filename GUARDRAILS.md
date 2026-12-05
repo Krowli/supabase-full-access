@@ -46,6 +46,8 @@ with the fork's **gate edits**, so they are where merges conflict:
 - Stage 2 (Realtime, Storage, S3, Data API, pooling): the 16 edits in its table.
 - Explorer & Notebooks: the 4 edits in its section.
 - Issues: the 3 edits in its section (self-hosted flag defaults).
+- Storage object versioning: the 9 gate edits and the 5 storage route edits in
+  its section.
 
 Each edit has a comment on the spot saying why. After a merge every one of them
 must still be there.

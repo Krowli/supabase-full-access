@@ -155,7 +155,9 @@ export const useFeaturePreviews = (): FeaturePreview[] => {
         discussionsUrl: 'https://github.com/orgs/supabase/discussions/54551',
         isNew: true,
         isPlatformOnly: false,
-        isDefaultOptIn: true,
+        // Fork: self-hosted the flag is on (SELF_HOSTED_FLAGS) and the preview stays opt-in, off
+        // until someone turns it on, like Explorer (FORK.md, object versioning).
+        isDefaultOptIn: IS_PLATFORM,
         enabled: isStorageVersioningEnabled,
         getRoute: (ref?: string) => `/project/${ref}/storage/files`,
       },

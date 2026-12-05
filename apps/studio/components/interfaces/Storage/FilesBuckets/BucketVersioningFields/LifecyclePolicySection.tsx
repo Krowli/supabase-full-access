@@ -18,12 +18,13 @@ import { ShimmeringLoader } from 'ui-patterns/ShimmeringLoader'
 
 import type { BucketFormValues } from '../FilesBucket.schema'
 import { ExpirationModeToggle } from './ExpirationModeToggle'
+import { LifecycleSelfHostedNotice } from '@/components/interfaces/Storage/LifecycleSelfHostedNotice'
 import type { ExpirationMode } from '@/components/interfaces/Storage/StorageVersioning.constants'
 import { AlertError } from '@/components/ui/AlertError'
 import { DynamicLink } from '@/components/ui/DynamicLink'
 import { FormSectionCollapse } from '@/components/ui/FormSectionCollapse'
 import { InlineLink } from '@/components/ui/InlineLink'
-import { DOCS_URL } from '@/lib/constants'
+import { DOCS_URL, IS_PLATFORM } from '@/lib/constants'
 
 const toFieldValue = (rawInput: string): '' | number => {
   const digits = rawInput.replace(/[^0-9]/g, '')
@@ -148,6 +149,8 @@ export const LifecyclePolicySection = ({
   return (
     <div className="flex flex-col gap-y-2">
       <SectionHeading rulesHref={rulesHref} />
+      {/* Fork: self-hosted storage-api does not apply these rules (FORK.md, object versioning). */}
+      <LifecycleSelfHostedNotice />
 
       <FormField
         name="version_expiry_days"
@@ -238,13 +241,18 @@ export const LifecyclePolicySection = ({
               className="mt-2"
               title="No lifecycle policy"
               description={
-                <>
-                  Noncurrent versions use Storage space and may increase costs. Set an expiration to
-                  delete them automatically.{' '}
-                  <InlineLink href={`${DOCS_URL}/guides/platform/manage-your-usage/storage-size`}>
-                    Storage size and pricing
-                  </InlineLink>
-                </>
+                IS_PLATFORM ? (
+                  <>
+                    Noncurrent versions use Storage space and may increase costs. Set an expiration
+                    to delete them automatically.{' '}
+                    <InlineLink href={`${DOCS_URL}/guides/platform/manage-your-usage/storage-size`}>
+                      Storage size and pricing
+                    </InlineLink>
+                  </>
+                ) : (
+                  // Fork: self-hosted an expiration deletes nothing (LifecycleSelfHostedNotice).
+                  "Noncurrent versions use Storage space. Delete them from a file's version history."
+                )
               }
             />
           </FormSectionCollapse>

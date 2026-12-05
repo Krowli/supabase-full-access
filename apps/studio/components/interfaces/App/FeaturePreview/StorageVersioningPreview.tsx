@@ -4,7 +4,7 @@ import { BASE_PATH } from 'ui-patterns/CommandMenu/prepackaged/shared/constants'
 
 import { DocsButton } from '@/components/ui/DocsButton'
 import { InlineLink } from '@/components/ui/InlineLink'
-import { DOCS_URL } from '@/lib/constants'
+import { DOCS_URL, IS_PLATFORM } from '@/lib/constants'
 
 export const StorageVersioningPreview = () => {
   const { ref = '_' } = useParams()
@@ -55,6 +55,13 @@ export const StorageVersioningPreview = () => {
           policy to expire versions you no longer need. Disabling object versioning on a versioned
           bucket suspends it but retains its existing versions.
         </p>
+        {/* Fork: self-hosted storage-api stores lifecycle rules but does not apply them (FORK.md). */}
+        {!IS_PLATFORM && (
+          <p className="text-sm text-foreground-light">
+            Self-hosted, lifecycle rules are saved but not applied: Storage keeps every noncurrent
+            version until you delete it from a file's version history.
+          </p>
+        )}
       </div>
       <DocsButton href={`${DOCS_URL}/guides/storage/buckets/object-versioning`} />
     </div>

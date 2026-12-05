@@ -50,6 +50,7 @@ describe('api/self-hosted/service-config/storage', () => {
     vi.stubEnv('S3_PROTOCOL_ENABLED', undefined)
     vi.stubEnv('S3_PROTOCOL_ACCESS_KEY_ID', undefined)
     vi.stubEnv('S3_PROTOCOL_ACCESS_KEY_SECRET', undefined)
+    vi.stubEnv('STORAGE_VERSIONING_ENABLED', undefined)
   })
 
   afterEach(() => {
@@ -84,6 +85,14 @@ describe('api/self-hosted/service-config/storage', () => {
       expect(config.fileSizeLimit).toBe(104857600)
       expect(config.features.imageTransformation.enabled).toBe(true)
       expect(config.features.s3Protocol.enabled).toBe(false)
+    })
+
+    it('reports object versioning where the stack turns it on in storage-api', async () => {
+      vi.stubEnv('STORAGE_VERSIONING_ENABLED', 'true')
+
+      const config = await getStorageConfig()
+
+      expect(config.capabilities.object_versioning).toBe(true)
     })
 
     it('answers with storage-api defaults when the environment says nothing', async () => {

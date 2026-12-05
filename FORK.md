@@ -722,6 +722,51 @@ The fork answers that flag `true` self-hosted, in one place rather than at its t
 Issues are built from the advisor lints, which the fork's `run-lints` route serves. The health checks
 (`healthAdvisor` flag) and the banned-IP signals stay platform-only and are simply absent.
 
+## Storage object versioning
+
+Upstream ships object versioning (archived files, version history, restore, lifecycle rules) as a
+preview behind the ConfigCat flag `storageVersioningPrivateAlpha`, on by default where the flag is
+on. storage-api serves all of it single-tenant from v1.80 with `STORAGE_VERSIONING_ENABLED` and
+`STORAGE_LIFECYCLE_ENABLED`, which both composes set next to `supabase/storage-api:v1.84.14`. The
+fork answers the flag `true` self-hosted (`SELF_HOSTED_FLAGS`, as for Issues) and keeps the preview
+**off until someone turns it on**: account menu → Feature previews → Storage object versioning.
+Versioning then still has to be turned on per bucket (bucket settings); existing buckets keep it off.
+
+**Lifecycle rules are stored, not applied.** storage-api saves them, and nothing in it ever expires
+a noncurrent version. Self-hosted, the bucket settings, the lifecycle rules list and the preview say
+so (`apps/studio/components/interfaces/Storage/LifecycleSelfHostedNotice.tsx`); old versions are
+deleted from a file's version history.
+
+Studio reports `capabilities.object_versioning` from `STORAGE_VERSIONING_ENABLED` in the project's
+environment (`apps/studio/lib/api/self-hosted/service-config/storage.ts`), and the versioning pages
+show only where it is `true`: the single-stack compose mirrors it into Studio, and the platform's
+`STACK_SETTINGS` (`apps/studio/lib/api/self-hosted/control-plane-registry.ts`) carries it, kept equal
+to `project-compose.yaml` by its test. So a platform Studio with this change offers versioning for
+every project; run `POST /projects/<ref>/stack` on each project first.
+
+**The gate edits** — each with a comment on the spot:
+
+| File                                                                                                       | Change                                                                       |
+| ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `apps/studio/lib/constants/self-hosted-flags.ts`                                                           | `storageVersioningPrivateAlpha: true` offers the preview self-hosted         |
+| `apps/studio/components/interfaces/App/FeaturePreview/useFeaturePreviews.ts`                               | The preview is not opt-in by default off the platform                        |
+| `apps/studio/data/storage/bucket-lifecycle-query.ts`                                                       | Runs self-hosted                                                             |
+| `apps/studio/data/storage/versioning/archived-objects-query.ts`                                            | Runs self-hosted                                                             |
+| `apps/studio/data/storage/versioning/archived-object-names-query.ts`                                       | Runs self-hosted                                                             |
+| `apps/studio/data/storage/versioning/object-versions-query.ts`                                             | Runs self-hosted                                                             |
+| `apps/studio/components/interfaces/Storage/FilesBuckets/BucketVersioningFields/LifecyclePolicySection.tsx` | Shows the notice; the "no policy" warning does not promise automatic deletes |
+| `apps/studio/components/interfaces/Storage/StoragePolicies/BucketLifecycleRules/BucketLifecycleRules.tsx`  | Shows the notice                                                             |
+| `apps/studio/components/interfaces/App/FeaturePreview/StorageVersioningPreview.tsx`                        | One self-hosted sentence about lifecycle rules                               |
+
+**The storage routes** (upstream files under `apps/studio/routes/api/platform/storage/$ref/buckets/`,
+each edit with a `Fork:` comment): `index.ts` (create) passes `versioning_status` on when it is
+`ENABLED`, so a create still works against an older storage-api; `$id/index.ts` (update) passes a
+status change on; `$id/objects/move.ts` passes `sourceVersionId` (restoring a version);
+`$id/objects/sign.ts` and `$id/objects/public-url.ts` pass `options.versionId` and nothing else from
+`options`, as before. The fork's own `$id/lifecycle.ts` (`GET`, `PUT`, `DELETE`) maps the platform's
+snake_case to storage-js and passes storage-api's own status on, so a bucket without a policy
+answers 404. Tests: `apps/studio/tests/routes/api/platform/storage/$ref/buckets/versioning.test.ts`.
+
 ## MCP: no feedback tools
 
 Upstream's self-hosted MCP server (`/api/mcp`) offers a `feedback` tool group whose
