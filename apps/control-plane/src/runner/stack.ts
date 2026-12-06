@@ -46,7 +46,7 @@ export type StackFiles = {
  */
 /** What makes one stack differ from the template: src/runner/stacks.ts reads it from meta.json. */
 export type StackOptions = {
-  /** The database image, for a stack made on another Postgres major than the template's. */
+  /** The database image when it is not the template's (the runner's, per Postgres major). */
   postgresImage?: string
   /** Whether the stack runs Edge Functions (services marked `x-platform-only-with: functions`). */
   functions?: boolean
