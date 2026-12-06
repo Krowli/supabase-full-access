@@ -1756,19 +1756,40 @@ Both need `STACK_BACKEND=runner` (§21).
 - A project is made on Postgres 15 or 17 and keeps that major for life: its data directory is that
   major's, and a 15 image does not start on 17 data (nor the other way). The registry has
   `postgres_version`; the runner's `meta.json` has `postgres: "17"` (absent: 15).
-- The template's database image stays 15's (`supabase/postgres:15.8.1.085`). The runner gives a 17
-  stack its own 17 image instead (`PROJECT_POSTGRES17_IMAGE`; `src/runner/stack.ts`). Without that
-  image the runner refuses to make a 17 stack and refuses to start one: it never falls back to 15.
+- The template's database image stays 15's (`supabase/postgres:15.8.1.085`). The runner gives a stack
+  the image of its major instead: `PROJECT_POSTGRES15_IMAGE` (unset: the template's) and
+  `PROJECT_POSTGRES17_IMAGE` (`src/runner/stacks.ts`). Without the 17 image the runner refuses to make
+  a 17 stack and refuses to start one: it never falls back to 15. A new image reaches a stack at its
+  next start or restart.
 - `POST /projects {name, postgres_version?}`; without it, `NEW_PROJECT_POSTGRES_VERSION` (default
   15). A restore (restic or at a moment) makes the new project on the source's major, since the dump
   is that major's.
-- **The 17 image** (`deploy/platform/postgres17/Dockerfile`): Supabase's `supabase/postgres:17.6.1.136`
-  plus wal-g, which that image does not have (checked 2026-11-06; the 15 image ships wal-g 3.0.5).
-  wal-g is built from its release tag, static, with libsodium. Checked in the plain 17 image: the
+- **The images** (`deploy/platform/postgres/Dockerfile`, built once per line of `images`): Supabase's
+  image plus wal-g, which Supabase's images no longer ship (15.8.1.085 had wal-g 3.0.5; 15.20.0.006,
+  17.6.1.136 and 17.12.0.006 have none). wal-g is built from its release tag, static, with libsodium.
+  First made for 17 (`supabase/postgres:17.6.1.136`, 2026-11-06). Checked in the plain 17 image: the
   template's init scripts run, the extensions are there (pg_cron, pg_net, pgsodium, supabase_vault,
   pgmq, hypopg, index_advisor, pg_stat_statements, pgcrypto, uuid-ossp, pg_graphql, http, vector),
   `pgsodium_root.key` is at the same path and 127.0.0.1 is trusted (wal-g connects there). The
   postgres user is uid 100 in 17 and 105 in 15: nothing here writes files by uid.
+- **A minor upgrade** is a new line in `images`, a build and the new reference in the runner's env; each
+  stack takes it at its next restart, on the same data directory. Rehearsed on copies made from the
+  PITR archive (2026-12-06; 15.8.1.085 → 15.20.0.006, 17.6.1.136 → 17.12.0.006): rows and every
+  B-tree index (`bt_index_parent_check` with the heap) unchanged, and the old image starts again on
+  the data as long as no `ALTER EXTENSION … UPDATE` ran. What a stack made on 15.8.1.x needs first:
+  - the 15.20 image is Alpine, its postgres user uid 100 (was 105): `chown -R 100:101` of the stack's
+    config volume (`<id>_supabase-db-config`), or `pgsodium_root.key` is unreadable and Postgres
+    stops with "invalid secret key" (the image's entrypoint takes over the data directory itself);
+  - its `postgresql.conf` includes `/etc/postgresql-custom/conf.d`, which that volume lacks:
+    `mkdir conf.d` there, or Postgres refuses the configuration;
+  - glibc 2.39 → 2.40: `REINDEX DATABASE postgres`, then `ALTER DATABASE … REFRESH COLLATION VERSION`
+    for postgres and template1;
+  - keep the volume's `supautils.conf`: the image's names `supabase_privileged_role`, a role such a
+    database does not have. With the old file `supautils.extension_custom_scripts_path` (the setting's
+    new name) is empty: set it in `conf.d`;
+  - `ALTER EXTENSION pg_net|pgaudit|supabase_vault UPDATE`; pg_graphql has no update path from 1.5.11
+    to 1.6.3 and 1.5.11 runs on the new image.
+  A 17.6.1.136 stack needs only `ALTER EXTENSION index_advisor|pg_net|supabase_vault UPDATE`.
 - Upgrading a 15 project to 17 is a restore of its backup into a new project made on 17 (not done
   automatically: a restore keeps the major).
 

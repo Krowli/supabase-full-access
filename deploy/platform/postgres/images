@@ -1,0 +1,5 @@
+# Supabase's database images deploy/platform/postgres/Dockerfile is built from, one per Postgres major
+# (a project keeps its major for life: SPEC.md §23). The runner gets each build's reference as
+# PROJECT_POSTGRES15_IMAGE and PROJECT_POSTGRES17_IMAGE.
+supabase/postgres:15.20.0.006
+supabase/postgres:17.12.0.006

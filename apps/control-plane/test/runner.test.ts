@@ -243,6 +243,26 @@ describe('Postgres major per stack', () => {
     expect((await s.get(pg17))?.postgres).toBe('17')
   })
 
+  it('runs a 15 stack on the 15 image of the runner when it has one, a 17 stack on the 17 one', async () => {
+    const PG15 = 'registry.example/postgres:15.20.0.006-walg3.0.5'
+    const s = new Stacks({
+      dir,
+      sharedNetwork: 'shared-net',
+      render,
+      docker,
+      postgres15Image: PG15,
+      postgres17Image: PG17,
+    })
+    const old = await s.create(REF, 'Old')
+    const pg17 = await s.create('asdfghjklzxcvbnmqwer', 'New', undefined, '17')
+    for (const id of [old, pg17]) {
+      await s.setEnvs(id, ENVS)
+      await s.start(id)
+    }
+    expect((await composeOf(old)).services['supabase-db'].image).toBe(PG15)
+    expect((await composeOf(pg17)).services['supabase-db'].image).toBe(PG17)
+  })
+
   it('refuses 17 without an image, unknown majors, and 17 for a stack taken over from Coolify', async () => {
     await expect(stacks.create(REF, 'x', undefined, '17')).rejects.toThrow(/no Postgres 17 image/)
     await expect(withOptions().create(REF, 'x', undefined, '16')).rejects.toThrow(/not one of 15, 17/)

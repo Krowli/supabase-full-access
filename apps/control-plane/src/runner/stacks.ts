@@ -84,6 +84,8 @@ export type StacksConfig = {
   /** The project template rendered for a ref (src/template.ts). */
   render: (ref: string) => string
   docker: Docker
+  /** The database image of stacks made on Postgres 15; without it, the template's. */
+  postgres15Image?: string
   /** The database image of stacks made on Postgres 17; without it, none can be made. */
   postgres17Image?: string
   /** The Edge Functions router (deploy/platform/functions-main), copied into stacks with functions. */
@@ -251,7 +253,8 @@ export class Stacks {
     if (meta.postgres === '17' && !this.config.postgres17Image)
       throw new Error(`Stack ${meta.id} runs Postgres 17 and this runner has no image for it`)
     const stack = buildStack(this.config.render(meta.ref), meta.id, {
-      postgresImage: meta.postgres === '17' ? this.config.postgres17Image : undefined,
+      postgresImage:
+        meta.postgres === '17' ? this.config.postgres17Image : this.config.postgres15Image,
       functions: meta.functions === true,
     })
     if (meta.functions) {
