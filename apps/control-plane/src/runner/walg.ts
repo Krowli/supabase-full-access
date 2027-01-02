@@ -127,14 +127,16 @@ export const scratchVolume = (id: string) => `pitr-${id}-data`
  * The copy's entrypoint (root, then the postgres user): fetch the base backup into an empty data
  * directory, replay WAL from the archive up to the moment and pause there. A paused server is a
  * read-only standby: pg_cron and pg_net do not run, nothing is written, nothing is archived
- * (archive_mode=off), and the source's folder in the archive is only ever read.
+ * (archive_mode=off), and the source's folder in the archive is only ever read. Supabase's Postgres 15
+ * images switch users with gosu, the 17 ones with su-exec (no gosu: the copy stopped at once).
  */
 export const SCRATCH_SCRIPT = `set -eu
 d=${PGDATA}
+as=$(command -v gosu || command -v su-exec) || { echo "neither gosu nor su-exec in the image" >&2; exit 1; }
 chown postgres:postgres "$d" && chmod 700 "$d"
-gosu postgres ${WALG} backup-fetch "$d" "$PITR_BACKUP" --config ${WALG_JSON}
-gosu postgres touch "$d/recovery.signal"
-exec gosu postgres postgres -c config_file=/etc/postgresql/postgresql.conf -c archive_mode=off -c hot_standby=on \\
+"$as" postgres ${WALG} backup-fetch "$d" "$PITR_BACKUP" --config ${WALG_JSON}
+"$as" postgres touch "$d/recovery.signal"
+exec "$as" postgres postgres -c config_file=/etc/postgresql/postgresql.conf -c archive_mode=off -c hot_standby=on \\
   -c "restore_command=${WALG} wal-fetch %f %p --config ${WALG_JSON}" \\
   -c "recovery_target_time=$PITR_TARGET" -c recovery_target_action=pause
 `
