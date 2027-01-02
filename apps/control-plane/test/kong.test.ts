@@ -36,6 +36,16 @@ describe('renderKongConfig', () => {
     expect(service(config, `${a.ref}-auth-v1-open`).route.paths).toEqual(['/auth/v1/verify'])
   })
 
+  it('routes a project with its own public host on that host too, the others on theirs only', () => {
+    const c = renderKongConfig([b, a], { ...opts, publicHosts: { [a.ref]: 'api.example.pl' } })
+    for (const s of c.services) {
+      const ref = s.name.slice(0, 20)
+      expect((s.routes[0] as Route).hosts).toEqual(
+        ref === a.ref ? [`${a.ref}.supa.example.com`, 'api.example.pl'] : [`${ref}.supa.example.com`]
+      )
+    }
+  })
+
   it("lets only the project's own keys through its keyed routes", () => {
     for (const name of ['auth-v1', 'rest-v1', 'graphql-v1', 'realtime-v1-ws', 'realtime-v1-rest']) {
       const s = service(config, `${a.ref}-${name}`)

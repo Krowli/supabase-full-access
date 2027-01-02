@@ -4,7 +4,13 @@ import type { CoolifyTargetConfig } from './coolify.ts'
 import type { DashboardOptions } from './kong.ts'
 import type { RunnerConfig } from './runner-client.ts'
 import { parseSecretsKey } from './secrets.ts'
-import { POSTGRES_VERSIONS, type PostgresVersion, type SharedEndpoints } from './template.ts'
+import {
+  parsePublicHosts,
+  POSTGRES_VERSIONS,
+  type PostgresVersion,
+  type PublicHosts,
+  type SharedEndpoints,
+} from './template.ts'
 
 function postgresVersion(value: string): PostgresVersion {
   if (!(POSTGRES_VERSIONS as readonly string[]).includes(value))
@@ -25,6 +31,8 @@ export type Config = {
   secretsKey: Buffer
   apiToken: string
   domainSuffix: string
+  /** Projects on a public host of their own (PROJECT_PUBLIC_HOSTS, `<ref>=<host>,…`), by ref. */
+  publicHosts: PublicHosts
   /**
    * Where each project's settings files live on the host (src/project-dirs.ts). The platform
    * compose binds it into this container at the same path.
@@ -88,6 +96,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     rawKey: req('PLATFORM_SECRETS_KEY'),
     apiToken: req('CONTROL_PLANE_TOKEN'),
     domainSuffix: req('PROJECT_DOMAIN_SUFFIX'),
+    publicHosts: parsePublicHosts(env.PROJECT_PUBLIC_HOSTS),
     projectsHostDir: req('PROJECTS_HOST_DIR'),
     projectShared: {
       s3Endpoint: req('PROJECT_S3_ENDPOINT'),

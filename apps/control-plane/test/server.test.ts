@@ -2,7 +2,8 @@ import type { AddressInfo } from 'node:net'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { Provisioner } from '../src/provisioner.ts'
-import { createApp } from '../src/server.ts'
+import type { Project } from '../src/registry.ts'
+import { createApp, projectView } from '../src/server.ts'
 import { fakeShared, FakeCoolify, MemoryRegistry } from './fakes.ts'
 
 const TOKEN = 'test-token'
@@ -41,6 +42,16 @@ const api = (path: string, init: RequestInit = {}, token: string | null = TOKEN)
       'Content-Type': 'application/json',
     },
   })
+
+describe('projectView', () => {
+  it("names a project's own public host as its endpoint, the others <ref>.<suffix>", () => {
+    const p = { ref: 'abcdefghijklmnopqrst', coolify_service_uuid: null } as unknown as Project
+    expect(projectView(p, 'supa.example.com', { [p.ref]: 'api.example.pl' }).endpoint).toBe(
+      'https://api.example.pl'
+    )
+    expect(projectView(p, 'supa.example.com').endpoint).toBe(`https://${p.ref}.supa.example.com`)
+  })
+})
 
 describe('HTTP API', () => {
   it('serves /health without a token and everything else only with the right one', async () => {

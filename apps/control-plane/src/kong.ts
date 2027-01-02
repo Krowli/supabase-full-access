@@ -1,7 +1,8 @@
 // The shared Kong runs DB-less. The control plane owns its whole declarative config: it renders
 // it from the registry and applies it with the admin API's `POST /config`, which validates the
 // entire config and swaps it atomically, or answers 400 and keeps serving the previous one.
-// Routes follow docker/volumes/api/kong.yml, scoped per project by `hosts: [<ref>.<suffix>]`.
+// Routes follow docker/volumes/api/kong.yml, scoped per project by `hosts: [<ref>.<suffix>]`, plus the
+// project's own public host when it has one (PROJECT_PUBLIC_HOSTS): both names reach it.
 
 /** A project as Kong routes it. Upstreams are the project containers on the `coolify` network. */
 export type GatewayProject = {
@@ -15,6 +16,8 @@ export type GatewayProject = {
 
 export type KongRenderOptions = {
   domainSuffix: string
+  /** Projects with a public host of their own, by ref (src/template.ts parsePublicHosts). */
+  publicHosts?: Readonly<Record<string, string>>
   /** The shared Realtime as Kong reaches it, e.g. http://realtime:4000. */
   realtimeUrl: string
   /** Studio behind basic auth at `studio.<suffix>`, like the fork kong.yml's `dashboard` route. */
@@ -182,6 +185,8 @@ export function renderKongConfig(projects: GatewayProject[], opts: KongRenderOpt
       throw new Error(`Kong: malformed API keys for ${p.ref}`)
 
     const host = `${p.ref}.${opts.domainSuffix}`
+    const own = opts.publicHosts && Object.hasOwn(opts.publicHosts, p.ref) ? opts.publicHosts[p.ref] : undefined
+    const hosts = own ? [host, own] : [host]
     const anon = `${p.ref}-anon`
     const admin = `${p.ref}-admin`
     consumers.push(
@@ -227,7 +232,7 @@ export function renderKongConfig(projects: GatewayProject[], opts: KongRenderOpt
         routes: [
           {
             name: `${p.ref}-${name}`,
-            hosts: [host],
+            hosts,
             paths: [path],
             strip_path: true,
             ...extra.route,

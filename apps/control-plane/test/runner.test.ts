@@ -673,6 +673,9 @@ describe('point-in-time recovery of a stack database', () => {
     expect(script).toContain('-c archive_mode=off')
     expect(script).toContain('-c recovery_target_action=pause')
     expect(script).toContain('-c hot_standby=on')
+    // Postgres 17 images have su-exec and no gosu: the script takes whichever is there.
+    expect(script).toContain('as=$(command -v gosu || command -v su-exec)')
+    expect(script).not.toMatch(/^(exec )?gosu /m)
     expect(polls).toBe(3)
   })
 

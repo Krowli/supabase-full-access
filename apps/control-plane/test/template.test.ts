@@ -4,7 +4,14 @@ import { describe, expect, it } from 'vitest'
 import { parse } from 'yaml'
 
 import { generateProjectSecrets } from '../src/secrets.ts'
-import { loadTemplate, renderTemplate, serviceEnvs, templateValues } from '../src/template.ts'
+import {
+  loadTemplate,
+  parsePublicHosts,
+  projectHost,
+  renderTemplate,
+  serviceEnvs,
+  templateValues,
+} from '../src/template.ts'
 
 const repo = resolve(import.meta.dirname, '../../..')
 const template = loadTemplate(resolve(repo, 'deploy/platform/project-compose.yaml'))
@@ -38,6 +45,44 @@ describe('renderTemplate', () => {
     expect(() => renderTemplate('{{NOPE}}', values)).toThrow(/NOPE/)
     expect(() => renderTemplate('{{REF}}', { ...values, REF: 'a\nb: c' })).toThrow(/unsafe/)
     expect(() => renderTemplate('{{REF}}', { ...values, REF: '${X}' })).toThrow(/unsafe/)
+  })
+})
+
+describe('a project on its own public host (PROJECT_PUBLIC_HOSTS)', () => {
+  it('reads ref=host pairs and refuses anything else', () => {
+    expect(parsePublicHosts(undefined)).toEqual({})
+    expect(parsePublicHosts('')).toEqual({})
+    expect(parsePublicHosts(` ${ref}=api.example.pl , bbbbbbbbbbbbbbbbbbbb=db.example.com`)).toEqual({
+      [ref]: 'api.example.pl',
+      bbbbbbbbbbbbbbbbbbbb: 'db.example.com',
+    })
+    expect(() => parsePublicHosts('short=api.example.pl')).toThrow(/PROJECT_PUBLIC_HOSTS/)
+    expect(() => parsePublicHosts(`${ref}=localhost`)).toThrow(/PROJECT_PUBLIC_HOSTS/)
+    expect(() => parsePublicHosts(`${ref}=API.example.pl`)).toThrow(/PROJECT_PUBLIC_HOSTS/)
+    expect(() => parsePublicHosts(`${ref}=api.example.pl/x`)).toThrow(/PROJECT_PUBLIC_HOSTS/)
+    expect(() => parsePublicHosts(`${ref}=a.example.pl,${ref}=b.example.pl`)).toThrow(/twice/)
+  })
+
+  it("gives the project its own host and every other project <ref>.<suffix>", () => {
+    const hosts = { [ref]: 'api.example.pl' }
+    expect(projectHost(ref, 'supa.example.com', hosts)).toBe('api.example.pl')
+    expect(projectHost('bbbbbbbbbbbbbbbbbbbb', 'supa.example.com', hosts)).toBe(
+      'bbbbbbbbbbbbbbbbbbbb.supa.example.com'
+    )
+    expect(projectHost(ref, 'supa.example.com')).toBe(`${ref}.supa.example.com`)
+  })
+
+  it('puts that host in every public URL of the stack: Auth, its JWT issuer, Storage, Edge Functions', () => {
+    const out = renderTemplate(
+      template,
+      templateValues(ref, 'supa.example.com', shared, projectsDir, { [ref]: 'api.example.pl' })
+    )
+    expect(out).not.toContain('supa.example.com')
+    const compose = parse(out) as Compose
+    expect(envOf(compose, 'supabase-auth').API_EXTERNAL_URL).toBe('https://api.example.pl')
+    expect(envOf(compose, 'supabase-auth').GOTRUE_JWT_ISSUER).toBe('https://api.example.pl/auth/v1')
+    expect(envOf(compose, 'supabase-storage').STORAGE_PUBLIC_URL).toBe('https://api.example.pl')
+    expect(envOf(compose, 'supabase-functions').SUPABASE_URL).toBe('https://api.example.pl')
   })
 })
 
