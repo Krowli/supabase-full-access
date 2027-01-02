@@ -7,15 +7,17 @@ import { z } from 'zod'
  * Two calls, both with `Authorization: Bearer <token>`:
  *
  * - `GET /projects` lists every project without secrets: `ref`, `name`, `status`,
- *   `coolify_service_uuid` (null until Coolify has created the stack) and `created_at`.
+ *   `coolify_service_uuid` (null until Coolify has created the stack), `endpoint` and `created_at`.
  * - `GET /projects/<ref>/secrets` answers `db_password`, `jwt_secret`, `anon_key` and `service_key`.
  *
  * Each project becomes the same `env` a hand-written registry file holds (deploy/platform/SPEC.md §9):
  *
  * - `POSTGRES_HOST` is the project's db container on the shared `coolify` network,
  *   `supabase-db-<coolify_service_uuid>` (SPEC.md §8).
- * - `SUPABASE_URL` and `SUPABASE_PUBLIC_URL` are its public gateway, `https://<ref>.<suffix>`
- *   (SPEC.md §10).
+ * - `SUPABASE_URL` and `SUPABASE_PUBLIC_URL` are its public gateway: the control plane's `endpoint`,
+ *   which names a project's own host when it has one (`PROJECT_PUBLIC_HOSTS`), and
+ *   `https://<ref>.<suffix>` otherwise (SPEC.md §10). Auth's settings render the provider redirect
+ *   URIs from it, so a guessed host here sends Google sign-in to the wrong address.
  *
  * A project the control plane has not given a stack yet has no uuid, so it gets no database host
  * and no keys: it can be listed and polled for its status, and every backend read for it fails
@@ -94,6 +96,7 @@ const projectsSchema = z.array(
     name: z.string(),
     status: z.string(),
     coolify_service_uuid: label.nullable(),
+    endpoint: z.string().url().optional(),
     created_at: z.string().optional(),
   })
 )
@@ -192,7 +195,7 @@ export async function fetchControlPlaneProjects(
 
   return Promise.all(
     projects.map(async (project) => {
-      const publicUrl = `https://${project.ref}.${config.domainSuffix}`
+      const publicUrl = project.endpoint ?? `https://${project.ref}.${config.domainSuffix}`
       const env: Record<string, string> = {
         ...STACK_SETTINGS,
         GOTRUE_SITE_URL: publicUrl,

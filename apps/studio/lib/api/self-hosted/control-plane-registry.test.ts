@@ -63,6 +63,16 @@ describe('fetchControlPlaneProjects', () => {
     ])
   })
 
+  it('takes the address the control plane reports for a project on a host of its own', async () => {
+    serve([project('hhhhhhhhhhhhhhhhhhhh', { endpoint: 'https://api.example.test' })])
+
+    expect((await fetchControlPlaneProjects(CONFIG))[0].env).toMatchObject({
+      GOTRUE_SITE_URL: 'https://api.example.test',
+      SUPABASE_URL: 'https://api.example.test',
+      SUPABASE_PUBLIC_URL: 'https://api.example.test',
+    })
+  })
+
   it.each([
     ['CREATING', 'COMING_UP'],
     ['COMING_UP', 'COMING_UP'],
@@ -135,6 +145,7 @@ describe('fetchControlPlaneProjects', () => {
     ['a ref that is not a host label', { ref: '../etc' }],
     ['the default ref', { ref: 'default' }],
     ['a uuid that is not a host label', { coolify_service_uuid: 'a b' }],
+    ['an endpoint that is not a URL', { endpoint: 'api.example.test' }],
   ])('refuses %s', async (_case, overrides) => {
     serve([project('gggggggggggggggggggg', overrides)])
     await expect(fetchControlPlaneProjects(CONFIG)).rejects.toThrow(/\/projects is invalid at 0\./)
