@@ -50,15 +50,42 @@ export function renderTemplate(template: string, values: TemplateValues): string
   })
 }
 
+/** Projects served on a host of their own instead of `<ref>.<suffix>` (PROJECT_PUBLIC_HOSTS), by ref. */
+export type PublicHosts = Readonly<Record<string, string>>
+
+const PUBLIC_REF = /^[a-z]{20}$/
+const PUBLIC_HOST = /^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/
+
+/**
+ * Reads PROJECT_PUBLIC_HOSTS, `<ref>=<host>` pairs separated by commas (e.g. a project moved to its own
+ * domain). Anything else is an error, not a silent default: a wrong host would go into Auth's links.
+ */
+export function parsePublicHosts(value: string | undefined): PublicHosts {
+  const out: Record<string, string> = {}
+  for (const pair of (value ?? '').split(',').map((p) => p.trim()).filter(Boolean)) {
+    const [ref, host, ...rest] = pair.split('=')
+    if (rest.length || !PUBLIC_REF.test(ref ?? '') || !PUBLIC_HOST.test(host ?? ''))
+      throw new Error(`PROJECT_PUBLIC_HOSTS: ${JSON.stringify(pair)} is not <ref>=<lowercase host>`)
+    if (Object.hasOwn(out, ref)) throw new Error(`PROJECT_PUBLIC_HOSTS: ${ref} is there twice`)
+    out[ref] = host
+  }
+  return out
+}
+
+/** The host a project's public URLs use: its own one if it has one, else `<ref>.<suffix>`. */
+export const projectHost = (ref: string, domainSuffix: string, publicHosts: PublicHosts = {}) =>
+  Object.hasOwn(publicHosts, ref) ? publicHosts[ref] : `${ref}.${domainSuffix}`
+
 export function templateValues(
   ref: string,
   domainSuffix: string,
   shared: SharedEndpoints,
-  projectsHostDir: string
+  projectsHostDir: string,
+  publicHosts: PublicHosts = {}
 ): TemplateValues {
   return {
     REF: ref,
-    PUBLIC_URL: `https://${ref}.${domainSuffix}`,
+    PUBLIC_URL: `https://${projectHost(ref, domainSuffix, publicHosts)}`,
     S3_BUCKET: ref,
     S3_ENDPOINT: shared.s3Endpoint,
     S3_REGION: shared.s3Region,

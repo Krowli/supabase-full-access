@@ -55,6 +55,7 @@ const gateway = new KongGateway({
   render: (projects) =>
     renderKongConfig(projects, {
       domainSuffix: config.domainSuffix,
+      publicHosts: config.publicHosts,
       realtimeUrl: config.realtimeUrl,
       dashboard: config.dashboard,
     }),
@@ -69,7 +70,13 @@ const provisioner = new Provisioner({
   renderCompose: (ref) =>
     renderTemplate(
       template,
-      templateValues(ref, config.domainSuffix, config.projectShared, config.projectsHostDir)
+      templateValues(
+        ref,
+        config.domainSuffix,
+        config.projectShared,
+        config.projectsHostDir,
+        config.publicHosts
+      )
     ),
   serviceEnvs,
   storage: createMinioStorage(config.minio),
@@ -99,6 +106,7 @@ const server = createApp({
   provisioner,
   apiToken: config.apiToken,
   domainSuffix: config.domainSuffix,
+  publicHosts: config.publicHosts,
   extraHosts: config.dashboard ? [dashboardHost(config.domainSuffix)] : [],
 })
 server.listen(config.port, () => log('server.listening', { port: config.port }))

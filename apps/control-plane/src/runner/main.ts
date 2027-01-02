@@ -8,7 +8,7 @@
 //   node src/runner/main.ts render <ref> <id>   print the compose.yaml it would write (no secrets)
 import { resolve } from 'node:path'
 
-import { loadTemplate, renderTemplate, templateValues } from '../template.ts'
+import { loadTemplate, parsePublicHosts, renderTemplate, templateValues } from '../template.ts'
 import { createDocker } from './docker.ts'
 import { Pitr } from './pitr.ts'
 import { createRunnerServer } from './server.ts'
@@ -28,6 +28,8 @@ const shared = {
   imgproxyUrl: req('PROJECT_IMGPROXY_URL'),
 }
 const domainSuffix = req('PROJECT_DOMAIN_SUFFIX')
+// The control plane's PROJECT_PUBLIC_HOSTS too: the stacks this runner writes carry the same public URLs.
+const publicHosts = parsePublicHosts(env.PROJECT_PUBLIC_HOSTS)
 const projectsHostDir = req('PROJECTS_HOST_DIR')
 const token = command === 'serve' ? req('RUNNER_TOKEN') : ''
 if (missing.length) throw new Error(`Missing env: ${missing.join(', ')}`)
@@ -37,7 +39,7 @@ const template = loadTemplate(
     resolve(import.meta.dirname, '../../../../deploy/platform/project-compose.yaml')
 )
 const render = (r: string) =>
-  renderTemplate(template, templateValues(r, domainSuffix, shared, projectsHostDir))
+  renderTemplate(template, templateValues(r, domainSuffix, shared, projectsHostDir, publicHosts))
 const log = (event: string, fields: Record<string, unknown>) =>
   console.log(JSON.stringify({ time: new Date().toISOString(), event, ...fields }))
 const docker = createDocker()

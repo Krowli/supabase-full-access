@@ -10,12 +10,15 @@ import {
 } from './provisioner.ts'
 import type { Project, Registry } from './registry.ts'
 import { RunnerError } from './runner-client.ts'
+import { projectHost, type PublicHosts } from './template.ts'
 
 export type ServerDeps = {
   registry: Registry
   provisioner: Provisioner
   apiToken: string
   domainSuffix: string
+  /** Projects on a public host of their own: their endpoint is that host. */
+  publicHosts?: PublicHosts
   /** Hosts Kong routes besides the projects' (the dashboard), listed first at /hosts. */
   extraHosts?: string[]
 }
@@ -29,7 +32,7 @@ class HttpError extends Error {
 }
 
 /** The public shape of a project: no secrets. Internal hosts are how shared services reach it. */
-export function projectView(p: Project, domainSuffix: string) {
+export function projectView(p: Project, domainSuffix: string, publicHosts: PublicHosts = {}) {
   const u = p.coolify_service_uuid
   return {
     ref: p.ref,
@@ -39,7 +42,7 @@ export function projectView(p: Project, domainSuffix: string) {
     postgres_version: p.postgres_version,
     functions: p.functions,
     coolify_service_uuid: u,
-    endpoint: `https://${p.ref}.${domainSuffix}`,
+    endpoint: `https://${projectHost(p.ref, domainSuffix, publicHosts)}`,
     internal: u
       ? {
           db_host: `supabase-db-${u}`,
@@ -89,7 +92,7 @@ const REF = /^[a-z]{20}$/
 
 export function createApp(deps: ServerDeps): Server {
   const { registry, provisioner, domainSuffix } = deps
-  const view = (p: Project) => projectView(p, domainSuffix)
+  const view = (p: Project) => projectView(p, domainSuffix, deps.publicHosts)
 
   async function handle(req: IncomingMessage, res: ServerResponse) {
     const path = new URL(req.url ?? '/', 'http://local').pathname.replace(/\/+$/, '') || '/'
